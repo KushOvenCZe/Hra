@@ -9,7 +9,11 @@ Mobilní webová hra v češtině.
 - Zajíček: zelený poloprůhledný duch zajíčka, modré oči. Veveruška: rezavě hnědá veverka, dlouhé vlnité hnědé vlasy, zelené oči. Čtyřlístky, nikoli trojlístky.
 
 ## Vývoj
-Každé důležité rozhodnutí předložit autorovi ve dvou variantách. Změny schváleného konceptu pouze se souhlasem autora. GitHub Pages pro klienta; multiplayer vyžaduje samostatnou službu, jejíž výběr dosud není schválen.
+Každé důležité rozhodnutí předložit autorovi ve dvou variantách. Změny schváleného konceptu pouze se souhlasem autora. GitHub Pages pro klienta; multiplayer přes Firebase, anonymní přihlášení a pozvánky.
 
-## Stav
-První etapa: prototyp úvodu a lokálního pohybu. Grafika prototypu je dočasná. Multiplayer, ukládání a příběhové kapitoly zatím nejsou implementovány.
+## Další schválená rozhodnutí
+- Ručně kreslené postavy, kouzelný les, orientace na šířku.
+- Pevný příběh, anonymní přihlášení.
+
+## Stav 0.3
+Tři prototypové kapitoly: setkání, zamilování a svatba. Sběr čtyřlístků a lokální uložení odemčené kapitoly. Dočasná grafika a lokální režim. Firebase není připojen, pravidla a hra dosud nebyly otestovány. GitHub Pages je nutné aktivovat.
