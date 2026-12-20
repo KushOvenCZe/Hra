@@ -40,3 +40,6 @@ Schválen věčně zelený les, Kronika života a soukromý textový chat bez hl
 
 ## Verze 0.10
 Schváleny trvalé role hráčů, měnitelné oblečení a nové příběhy po dokončení hlavního děje. Prototyp přidává detailnější procedurálně kreslené postavy, animaci nohou Zajíčka, jemný pohyb Veverušky a dvě barevné varianty mikiny Zajíčka s lokálním uložením. Nejde o finální ručně kreslené sprity. Trvalé multiplayerové role a nové příběhy zatím nejsou implementovány. Mobilní testy neprovedeny.
+
+## Verze 0.11 – migrace na Phaser 3
+Schválen Phaser 3 a adaptivní kvalita. Nový samostatný prototyp je v `phaser/index.html`, původní `index.html` zůstává beze změny. Phaser 3.90.0 se načítá z CDN. Nová scéna má mapu 2400 jednotek, kameru, joystick, klávesy, sběr čtyřlístků a tři režimy kvality. Automatika omezuje světlušky při opakovaném poklesu FPS; nejde zatím o plnou adaptaci rozlišení. Příběh, inventář, domov, multiplayer a ukládání postupu nejsou do nového enginu přeneseny. Prototyp nebyl spuštěn v prohlížeči.
