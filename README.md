@@ -49,3 +49,6 @@ Schváleny spritesheetové animace a dynamická filmová kamera. Phaser prototyp
 
 ## Verze 0.13
 Schválen analogový pohyb s chůzí a během a samostatné filmové sekvence. Phaser prototyp přidává rychlosti 140/260 jednotek za sekundu při plném vstupu v příslušném režimu, šest textových příběhových sekvencí, sběr čtyřlístků podle kapitoly a lokální ukládání dokončeného postupu. Po šesté kapitole přechází do volného pohybu. Filmové ilustrace, hudba, vypravěč, skutečné rodinné mechaniky a multiplayer zatím chybí. Prohlížečové testy neprovedeny.
+
+## Verze 0.14
+Schváleni dva vypravěči a hlavní nabídka jako kouzelná kniha. Phaser má stylizovanou titulní stránku s věnováním, tlačítko pro zahájení či pokračování a šest střídavých replik Zajíčka a Veverušky. Volitelné čtení využívá Web Speech API s českým jazykem a odlišnou výškou hlasu; dva různé české hlasy závisí na zařízení. Nejde o profesionální nahrávky. Prohlížečové testy neprovedeny.
