@@ -22,3 +22,6 @@ Každé důležité rozhodnutí předložit autorovi ve dvou variantách. Změny
 Tři prototypové kapitoly: setkání, zamilování a svatba. Sběr čtyřlístků a lokální uložení odemčené kapitoly. Dočasná grafika a lokální režim. Firebase není připojen, pravidla a hra dosud nebyly otestovány. GitHub Pages je nutné aktivovat.
 
 Verze 0.4: prototyp stromového domova a cyklu dne a noci.
+
+## Verze 0.5
+Schválen virtuální joystick, úrovně pouta a filmový zvuk. Prototyp: horizontální analogový joystick, objetí s časovým odstupem, lokální body pouta a první odemykatelná vzpomínka, krátké originální syntetické motivy pro tři kapitoly. Plná hudba, vypravěč, finální animace a multiplayer dosud nejsou hotové. Testování na mobilu dosud neprovedeno.
