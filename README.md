@@ -37,3 +37,6 @@ Schváleno volné zařizování domova, kouzelné počasí a samostatné hraní 
 
 ## Verze 0.9
 Schválen věčně zelený les, Kronika života a soukromý textový chat bez hlasu. Kronika ukládá dokončené kapitoly lokálně a umožňuje jejich opakování. Ilustrace, skutečná data společných událostí a synchronizace mezi hráči zatím chybí. Textový chat bude součástí multiplayeru; zatím není připojen. Testování v prohlížeči neprovedeno.
+
+## Verze 0.10
+Schváleny trvalé role hráčů, měnitelné oblečení a nové příběhy po dokončení hlavního děje. Prototyp přidává detailnější procedurálně kreslené postavy, animaci nohou Zajíčka, jemný pohyb Veverušky a dvě barevné varianty mikiny Zajíčka s lokálním uložením. Nejde o finální ručně kreslené sprity. Trvalé multiplayerové role a nové příběhy zatím nejsou implementovány. Mobilní testy neprovedeny.
