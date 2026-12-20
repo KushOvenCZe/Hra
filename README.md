@@ -25,3 +25,6 @@ Verze 0.4: prototyp stromového domova a cyklu dne a noci.
 
 ## Verze 0.5
 Schválen virtuální joystick, úrovně pouta a filmový zvuk. Prototyp: horizontální analogový joystick, objetí s časovým odstupem, lokální body pouta a první odemykatelná vzpomínka, krátké originální syntetické motivy pro tři kapitoly. Plná hudba, vypravěč, finální animace a multiplayer dosud nejsou hotové. Testování na mobilu dosud neprovedeno.
+
+## Verze 0.6
+Schválen souvislý svět, postupné dospívání potomka a vlastní výroba z přírodních materiálů. Čtyřlístky nejsou měnou. Prototyp rozšiřuje mapu na 2400 jednotek, přidává posun kamery, sběr dřeva a kamenů, lokální inventář a výrobu lavičky. Dospívání potomka zatím pouze schválený plán; vyžaduje další příběhové kapitoly. Grafika, multiplayer a testy stále nedokončeny.
