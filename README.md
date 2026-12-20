@@ -15,5 +15,10 @@ Každé důležité rozhodnutí předložit autorovi ve dvou variantách. Změny
 - Ručně kreslené postavy, kouzelný les, orientace na šířku.
 - Pevný příběh, anonymní přihlášení.
 
-## Stav 0.3
+- Pouze přezdívky Zajíček a Veveruška, bez skutečných jmen.
+- Domeček v kouzelném stromě, herní den 30 minut aktivního hraní, žádné tresty za nepřítomnost.
+
+## Stav 0.4
 Tři prototypové kapitoly: setkání, zamilování a svatba. Sběr čtyřlístků a lokální uložení odemčené kapitoly. Dočasná grafika a lokální režim. Firebase není připojen, pravidla a hra dosud nebyly otestovány. GitHub Pages je nutné aktivovat.
+
+Verze 0.4: prototyp stromového domova a cyklu dne a noci.
