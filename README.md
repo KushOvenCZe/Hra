@@ -46,3 +46,6 @@ Schválen Phaser 3 a adaptivní kvalita. Nový samostatný prototyp je v `phaser
 
 ## Verze 0.12
 Schváleny spritesheetové animace a dynamická filmová kamera. Phaser prototyp obsahuje šest procedurálně generovaných textur chůze (10 snímků/s), statickou Veverušku a interakci objetí s přiblížením kamery na 135 %, srdíčkem a návratem po 2,2 s. Finální ručně kreslený spritesheet a skutečná párová animace dosud chybí. Test v prohlížeči neproveden.
+
+## Verze 0.13
+Schválen analogový pohyb s chůzí a během a samostatné filmové sekvence. Phaser prototyp přidává rychlosti 140/260 jednotek za sekundu při plném vstupu v příslušném režimu, šest textových příběhových sekvencí, sběr čtyřlístků podle kapitoly a lokální ukládání dokončeného postupu. Po šesté kapitole přechází do volného pohybu. Filmové ilustrace, hudba, vypravěč, skutečné rodinné mechaniky a multiplayer zatím chybí. Prohlížečové testy neprovedeny.
