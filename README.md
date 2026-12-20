@@ -34,3 +34,6 @@ Schválen potomek kombinující rysy rodičů, interaktivní výroba a návště
 
 ## Verze 0.8
 Schváleno volné zařizování domova, kouzelné počasí a samostatné hraní bez AI náhrady partnera. Prototyp umožňuje přesun postele a stolu dotykem v režimu úprav a lokální uložení jejich pozic. Počasí se střídá po 90 sekundách aktivního hraní: jasno, světélkující déšť, padající hvězdy a kouzelná záře. Samostatné hraní v multiplayeru je zatím návrh, lokální prototyp nadále obsahuje statickou Veverušku. Testy v prohlížeči dosud neprovedeny.
+
+## Verze 0.9
+Schválen věčně zelený les, Kronika života a soukromý textový chat bez hlasu. Kronika ukládá dokončené kapitoly lokálně a umožňuje jejich opakování. Ilustrace, skutečná data společných událostí a synchronizace mezi hráči zatím chybí. Textový chat bude součástí multiplayeru; zatím není připojen. Testování v prohlížeči neprovedeno.
