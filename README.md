@@ -31,3 +31,6 @@ Schválen souvislý svět, postupné dospívání potomka a vlastní výroba z p
 
 ## Verze 0.7
 Schválen potomek kombinující rysy rodičů, interaktivní výroba a návštěvy na pozvání. Návštěvníci mají mít omezená oprávnění bez změn rodinného příběhu a domova. Prototyp obsahuje čtyřkrokovou výrobu lavičky, šest kapitol a dočasnou podobu potomka. Dospívání, skutečné minihry s obratností, pozvánky, serverové ověřování oprávnění a mobilní testy zatím chybí.
+
+## Verze 0.8
+Schváleno volné zařizování domova, kouzelné počasí a samostatné hraní bez AI náhrady partnera. Prototyp umožňuje přesun postele a stolu dotykem v režimu úprav a lokální uložení jejich pozic. Počasí se střídá po 90 sekundách aktivního hraní: jasno, světélkující déšť, padající hvězdy a kouzelná záře. Samostatné hraní v multiplayeru je zatím návrh, lokální prototyp nadále obsahuje statickou Veverušku. Testy v prohlížeči dosud neprovedeny.
