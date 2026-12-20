@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Until the authenticated invitation backend is implemented,
+    // clients cannot create worlds or change membership.
+    match /worlds/{worldId} {
+      function member() {
+        return request.auth != null && request.auth.uid in resource.data.members;
+      }
+      allow get: if member();
+      allow list, create, update, delete: if false;
+      match /players/{uid} {
+        function memberOfWorld() {
+          return request.auth != null && request.auth.uid in
+            get(/databases/$(database)/documents/worlds/$(worldId)).data.members;
+        }
+        allow read: if memberOfWorld();
+        allow create, update: if memberOfWorld() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['x','updatedAt'])
+          && request.resource.data.keys().hasAll(['x','updatedAt'])
+          && request.resource.data.x is number
+          && request.resource.data.x >= 35 && request.resource.data.x <= 765
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+  }
+}
