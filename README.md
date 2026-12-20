@@ -43,3 +43,6 @@ Schváleny trvalé role hráčů, měnitelné oblečení a nové příběhy po d
 
 ## Verze 0.11 – migrace na Phaser 3
 Schválen Phaser 3 a adaptivní kvalita. Nový samostatný prototyp je v `phaser/index.html`, původní `index.html` zůstává beze změny. Phaser 3.90.0 se načítá z CDN. Nová scéna má mapu 2400 jednotek, kameru, joystick, klávesy, sběr čtyřlístků a tři režimy kvality. Automatika omezuje světlušky při opakovaném poklesu FPS; nejde zatím o plnou adaptaci rozlišení. Příběh, inventář, domov, multiplayer a ukládání postupu nejsou do nového enginu přeneseny. Prototyp nebyl spuštěn v prohlížeči.
+
+## Verze 0.12
+Schváleny spritesheetové animace a dynamická filmová kamera. Phaser prototyp obsahuje šest procedurálně generovaných textur chůze (10 snímků/s), statickou Veverušku a interakci objetí s přiblížením kamery na 135 %, srdíčkem a návratem po 2,2 s. Finální ručně kreslený spritesheet a skutečná párová animace dosud chybí. Test v prohlížeči neproveden.
