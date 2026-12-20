@@ -28,3 +28,6 @@ Schválen virtuální joystick, úrovně pouta a filmový zvuk. Prototyp: horizo
 
 ## Verze 0.6
 Schválen souvislý svět, postupné dospívání potomka a vlastní výroba z přírodních materiálů. Čtyřlístky nejsou měnou. Prototyp rozšiřuje mapu na 2400 jednotek, přidává posun kamery, sběr dřeva a kamenů, lokální inventář a výrobu lavičky. Dospívání potomka zatím pouze schválený plán; vyžaduje další příběhové kapitoly. Grafika, multiplayer a testy stále nedokončeny.
+
+## Verze 0.7
+Schválen potomek kombinující rysy rodičů, interaktivní výroba a návštěvy na pozvání. Návštěvníci mají mít omezená oprávnění bez změn rodinného příběhu a domova. Prototyp obsahuje čtyřkrokovou výrobu lavičky, šest kapitol a dočasnou podobu potomka. Dospívání, skutečné minihry s obratností, pozvánky, serverové ověřování oprávnění a mobilní testy zatím chybí.
