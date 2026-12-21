@@ -9,6 +9,22 @@ service cloud.firestore {
       }
       allow get: if member();
       allow list, create, update, delete: if false;
+      match /messages/{messageId} {
+        function coupleMember() {
+          return request.auth != null && request.auth.uid in
+            get(/databases/$(database)/documents/worlds/$(worldId)).data.members;
+        }
+        allow read: if coupleMember();
+        allow create: if coupleMember()
+          && request.resource.data.keys().hasOnly(['sender','text','createdAt'])
+          && request.resource.data.keys().hasAll(['sender','text','createdAt'])
+          && request.resource.data.sender == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
       match /players/{uid} {
         function memberOfWorld() {
           return request.auth != null && request.auth.uid in
@@ -19,7 +35,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['x','updatedAt'])
           && request.resource.data.keys().hasAll(['x','updatedAt'])
           && request.resource.data.x is number
-          && request.resource.data.x >= 35 && request.resource.data.x <= 765
+          && request.resource.data.x >= 35 && request.resource.data.x <= 2368
           && request.resource.data.updatedAt == request.time;
         allow delete: if false;
       }
