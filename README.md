@@ -52,3 +52,6 @@ Schválen analogový pohyb s chůzí a během a samostatné filmové sekvence. P
 
 ## Verze 0.14
 Schváleni dva vypravěči a hlavní nabídka jako kouzelná kniha. Phaser má stylizovanou titulní stránku s věnováním, tlačítko pro zahájení či pokračování a šest střídavých replik Zajíčka a Veverušky. Volitelné čtení využívá Web Speech API s českým jazykem a odlišnou výškou hlasu; dva různé české hlasy závisí na zařízení. Nejde o profesionální nahrávky. Prohlížečové testy neprovedeny.
+
+## Verze 0.15
+Schválen společný postup a hybridní ukládání. Modul save.js ukládá kapitolu a pozici, migruje starý lokální postup a odděluje lokální zkušební režim od budoucího společného světa. Protokol potvrzení obou hráčů je popsán v firebase/shared-story.md. Cloudová synchronizace, offline načtení aplikace a skutečná kontrola přítomnosti nejsou implementovány. Prohlížečové testy neprovedeny.
