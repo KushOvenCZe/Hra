@@ -61,3 +61,6 @@ Schváleny pozvánkové odkazy a trvalý soukromý chat. Backend obsahuje callab
 
 ## Verze 0.17 – Spark
 Schválen Spark a chat s bublinami. Nový cloud.js obsahuje anonymní autentizaci, atomické založení světa a připojení pomocí náhodného 256bitového identifikátoru světa v URL fragmentu, odesílání a odběr posledních 50 zpráv. Pravidla omezují připojení na druhého člena a kontrolují role a účet. Pozvánka je platná přibližně 23 hodin (rezerva vůči serverovému limitu 24 h). Identifikátor je zároveň tajemstvím pozvánky; nesdílet veřejně. Staré Cloud Functions nejsou pro Spark určeny a nesmějí se nasazovat; nasazovat pouze firestore:rules. Klientský modul zatím není připojen k UI, bubliny nejsou implementovány, Firebase konfigurace chybí a pravidla nebyla ověřena emulátorem. Spark má kvóty, po jejich vyčerpání může být služba nedostupná.
+
+## Verze 0.18
+Online lobby propojuje cloud.js s hlavní nabídkou: výběr role, vytvoření světa, pozvánkový odkaz, připojení a posledních 50 zpráv. Veřejná konfigurace je v phaser/firebase-config.js, zatím null. Aktivovat Anonymous Auth a Firestore, publikovat firebase/firestore.rules, povolit doménu hostingu v Authentication. Herní scéna stále lokální, chat zatím v lobby. Neověřeno v prohlížeči ani emulátoru; před reálným používáním ověřit pravidla a připojení dvou účtů. Nasazovat pouze pravidla, nikoli Cloud Functions.
