@@ -55,3 +55,6 @@ Schváleni dva vypravěči a hlavní nabídka jako kouzelná kniha. Phaser má s
 
 ## Verze 0.15
 Schválen společný postup a hybridní ukládání. Modul save.js ukládá kapitolu a pozici, migruje starý lokální postup a odděluje lokální zkušební režim od budoucího společného světa. Protokol potvrzení obou hráčů je popsán v firebase/shared-story.md. Cloudová synchronizace, offline načtení aplikace a skutečná kontrola přítomnosti nejsou implementovány. Prohlížečové testy neprovedeny.
+
+## Verze 0.16
+Schváleny pozvánkové odkazy a trvalý soukromý chat. Backend obsahuje callable funkce createWorld a joinWorld, transakční jednorázové pozvánky s platností 24 hodin, náhodný token s uloženým hashem a trvalé role. Pravidla Firestore povolují členům čtení a přidávání zpráv do 1000 znaků. Klientské UI, autentizace, obnovení pozvánky, mazání historie a nasazení zatím chybí. Nasazení Cloud Functions vyžaduje tarif Blaze; bezplatný provoz není zaručen. Backend ani pravidla nebyly testovány v emulátoru. Společný postup zatím není implementován.
