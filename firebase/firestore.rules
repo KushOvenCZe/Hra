@@ -3,16 +3,78 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /accounts/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["worldId","role"])
+        && request.resource.data.role in ["rabbit","squirrel"]
+        && getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.roles[uid] == request.resource.data.role;
+      allow list, update, delete: if false;
     }
-    // Until the authenticated invitation backend is implemented,
-    // clients cannot create worlds or change membership.
+    // Spark: atomic account + world writes, no Cloud Functions.
     match /worlds/{worldId} {
       function member() {
         return request.auth != null && request.auth.uid in resource.data.members;
       }
       allow get: if member();
-      allow list, create, update, delete: if false;
+      function signed() { return request.auth != null; }
+      function accountMatches() {
+        return getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.worldId == worldId
+          && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.role == request.resource.data.roles[request.auth.uid];
+      }
+      allow create: if signed() && worldId.matches('^[a-f0-9]{64}
+      match /messages/{messageId} {
+        function coupleMember() {
+          return request.auth != null && request.auth.uid in
+            get(/databases/$(database)/documents/worlds/$(worldId)).data.members;
+        }
+        allow read: if coupleMember();
+        allow create: if coupleMember()
+          && request.resource.data.keys().hasOnly(['sender','text','createdAt'])
+          && request.resource.data.keys().hasAll(['sender','text','createdAt'])
+          && request.resource.data.sender == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+      match /players/{uid} {
+        function memberOfWorld() {
+          return request.auth != null && request.auth.uid in
+            get(/databases/$(database)/documents/worlds/$(worldId)).data.members;
+        }
+        allow read: if memberOfWorld();
+        allow create, update: if memberOfWorld() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['x','updatedAt'])
+          && request.resource.data.keys().hasAll(['x','updatedAt'])
+          && request.resource.data.x is number
+          && request.resource.data.x >= 35 && request.resource.data.x <= 2368
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+  }
+}
+)
+        && request.resource.data.keys().hasOnly(['members','roles','chapter','revision','createdAt','expiresAt'])
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.roles.keys().hasOnly([request.auth.uid])
+        && request.resource.data.roles[request.auth.uid] in ['rabbit','squirrel']
+        && request.resource.data.chapter == 0 && request.resource.data.revision == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(24,'h')
+        && accountMatches();
+      allow update: if signed() && resource.data.members.size() == 1
+        && !(request.auth.uid in resource.data.members)
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','roles'])
+        && request.resource.data.members == [resource.data.members[0],request.auth.uid]
+        && request.resource.data.roles.keys().hasOnly(request.resource.data.members)
+        && request.resource.data.roles[resource.data.members[0]] == resource.data.roles[resource.data.members[0]]
+        && request.resource.data.roles[request.auth.uid] in ['rabbit','squirrel']
+        && request.resource.data.roles[request.auth.uid] != resource.data.roles[resource.data.members[0]]
+        && accountMatches();
+      allow list, delete: if false;
       match /messages/{messageId} {
         function coupleMember() {
           return request.auth != null && request.auth.uid in
