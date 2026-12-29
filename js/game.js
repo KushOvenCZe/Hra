@@ -184,7 +184,7 @@ function target(){const A=me(),t=rawTarget(),ins=inside(A.z);if(!t){return null}
 function fade(fn){if(S.fade)return;S.fade=true;const f=$('#fade');f.classList.add('on');input.reset();setTimeout(()=>{fn();camSnap=true;setTimeout(()=>{f.classList.remove('on');S.fade=false},130)},260)}
 function goDoor(){const ins=inside(me().z);if(!ins&&!homeReady())return;go=null;fade(()=>{const t=ins?[DOOR[0],DOOR[1]+1]:[DOORI[0],DOORI[1]-.7],put=r=>{const b=body[r],s=r===S.me?0:.9;b.x=t[0]+s;b.z=t[1];b.gy=null;b.air=0;b.vy=0;b.ry=ins?0:Math.PI;b.p=null};put(S.me);if(S.mode==='local'&&S.follow)put(other());vx=vz=0;input.yaw=ins?0:.35;if(!ins)updateFrames();netDirty=true})}
 function updateFrames(){const l=photos();T.frames.forEach((f,i)=>{const p=l[i];if(!p||f.userData.t===p.t)return;f.userData.t=p.t;const im=new Image;im.onload=()=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;f.material.map=t;f.material.color.set(0xffffff);f.material.needsUpdate=true};im.src=p.d})}
-const bedPos=r=>[ROOM.bed[0]+(r==='z'?-.46:.46),ROOM.bed[1]+.3];
+const bedPos=r=>[ROOM.bed[0]+(r==='z'?-.46:.46),ROOM.bed[1]+.95];
 function lieDown(r){const b=body[r],p=bedPos(r);b.x=p[0];b.z=p[1];b.ry=0;b.sp=0;vx=vz=0;ch[r].play('lie',time);if(r===S.me){emoteN++;S.lastE='lie';netDirty=true;S.lieT=0}}
 function standUp(){const c=ch[S.me],b=me();if(c.emote==='lie'){b.x=ROOM.bed[0]+1.55;b.z=ROOM.bed[1]+(S.me==='z'?.2:1.1);b.gy=null}c.emote='';netDirty=true}
 function homeTick(dt){const A=me(),ins=inside(A.z);
@@ -421,6 +421,7 @@ function tick(dt){time+=dt;
     if((hudT-=dt)<0||S.hudDirty){hudT=.4;hudUpdate()}}
   else{body.z.y=body.v.y=0;for(const r of['z','v']){const b=body[r];b.y=ground(b.x,b.z)}body.z.x=-.62;body.v.x=.68;body.z.z=body.v.z=4.6;body.z.ry=.28;body.v.ry=-.3}
   for(const r of['z','v']){const c=ch[r],b=body[r];c.root.position.set(b.x,b.y,b.z);c.root.rotation.y=b.ry;const o=body[OTHER[r]];if(!S.playing)c.look=(r==='z'?1:-1)*(.35+.2*Math.sin(time*.5));else c.look=ch[OTHER[r]].root.visible&&dist(b,o)<4.5&&b.sp<.6?angDiff(b.ry,Math.atan2(o.x-b.x,o.z-b.z))*.7:0;if(c.root.visible)c.update(time,dt,b.sp,b.air>.03?b.vy:0,b.tr)}
+  {const q=Math.max(ch.z.lie||0,ch.v.lie||0);T.quilt.visible=q>.3;if(q>.3)T.quilt.scale.y=.3+.7*Math.min(1,(q-.3)/.6)}
   moveBoy(dt);bursts.update(dt);for(const d of decor.values())if(d.g.userData.swing)d.g.userData.swing.rotation.x=.28*Math.sin(time*1.6);
   U.p1.value.set(body.z.x,0,body.z.z);U.p2.value.set(ch.v.root.visible?body.v.x:999,0,body.v.z);
   camera(dt);cam.updateMatrixWorld();uPv.value.copy(ct).applyMatrix4(cam.matrixWorldInverse).negate();T.leafMat.userData.on.value=S.playing&&!S.film?1:0;

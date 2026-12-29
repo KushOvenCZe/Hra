@@ -218,7 +218,7 @@ function finish(root,body,head,f,P,kind){const B0=P.base||0;P.shadow=root.childr
       if(em==='sit'){by=P.legs?-.24-B0*.8:-.02+.02*Math.sin(t*2)}
       if(em==='kiss'){const k=Math.sin(clamp(e/2.2)*Math.PI);lean=.24*k;hx=.1*k;hz=.14*k;al=[-.7*k,.3*k,-.35];ar=[-.7*k,-.3*k,.35]}
       if(em==='lie'){by=0;lean=0;al=[-.25,0,-.12];ar=[-.25,0,.12]}
-      if(P.gy)P.gy.value=root.position.y-(A.lie||0)*.9;A.lie=damp(A.lie||0,em==='lie'?1:0,5,dt);root.rotation.order='YXZ';root.rotation.x=-Math.PI/2*A.lie;P.shadow.visible=A.lie<.3;
+      if(P.gy)P.gy.value=root.position.y-(A.lie||0)*1.1;A.lie=damp(A.lie||0,em==='lie'?1:0,5,dt);root.rotation.order='YXZ';root.rotation.x=-Math.PI/2*A.lie;root.position.y+=.98*A.lie;P.shadow.visible=A.lie<.3;
       body.position.y=damp(body.position.y,by+B0,16,dt);body.rotation.x=damp(body.rotation.x,lean,9,dt);body.rotation.z=damp(body.rotation.z,rz-clamp(turn,-2,2)*.05,8,dt);body.rotation.y=damp(body.rotation.y,ry,8,dt);body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
       [al,ar].forEach((a,i)=>{const o=P.arms[i].rotation;o.x=damp(o.x,a[0],12,dt);o.y=damp(o.y,a[1],12,dt);o.z=damp(o.z,a[2],12,dt)});
       if(A.look!=null)lx=damp(lx,clamp(A.look,-.9,.9),5,dt);head.rotation.set(damp(head.rotation.x,hx-lean*.6+.02*Math.sin(t*1.7),8,dt),lx,damp(head.rotation.z,hz+.03*Math.sin(t*.9),6,dt));

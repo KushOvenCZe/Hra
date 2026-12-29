@@ -7,7 +7,7 @@ export function buildRoom(scene,T){const g=new THREE.Group();g.position.set(ROOM
   const L=o=>lambert({vertexColors:true,...o}),add=(l,m=L(),sh=true)=>{const o=new THREE.Mesh(merge(l),m);o.castShadow=sh;o.receiveShadow=true;g.add(o);return o};
   const B=(w,h,d,x,y,z,c,v=.1,ry=0)=>col(at(new THREE.BoxGeometry(w,h,d),x,y,z,0,ry),c,v),K=(a,b,h,x,y,z,c,rx=0,rz=0)=>col(at(new THREE.CylinderGeometry(a,b,h,14),x,y,z,rx,0,rz),c,.1);
   // podlaha z prken
-  const fl=[];for(let i=0;i<14;i++)fl.push(B(hx*2/14-.02,.1,hz*2,-hx+(i+.5)*hx*2/14,-.05,0,i%2?0xb98a5c:0xa97b50,.25));const f=add(fl,L(),false);
+  const fl=[];for(let i=0;i<14;i++)fl.push(B(hx*2/14-.02,.1,hz*2,-hx+(i+.5)*hx*2/14,-.05,0,i%2?0xb98a5c:0xa97b50,.25));fl.push(B(hx*2,.06,hz*2,0,-.09,0,0x6e4d33));const f=add(fl,L(),false);
   // stěny: viditelné jen zevnitř
   const wall=new THREE.Mesh(new THREE.BoxGeometry(hx*2,H,hz*2).translate(0,H/2,0),[0,1,2,3,4,5].map(i=>i===3?new THREE.MeshBasicMaterial({visible:false}):i===2?lambert({color:0x9b7350,side:THREE.BackSide}):lambert({color:i<2?0xe6cfa4:0xeed9b2,side:THREE.BackSide})));wall.receiveShadow=true;g.add(wall);
   const face=(l,rot)=>{const o=new THREE.Mesh(merge(l),L());o.userData.wall=rot;g.add(o);return o};
@@ -36,6 +36,10 @@ export function buildRoom(scene,T){const g=new THREE.Group();g.position.set(ROOM
   for(const s of[-1,1])bl.push(col(at(new THREE.SphereGeometry(.42,16,10),bx+s*.46,.64,bz-.85,0,0,0,[1,.36,.62]),s<0?0xdff3c4:0xffd9bd),col(at(new THREE.SphereGeometry(.1,10,8),bx+s*1.05,1.2,bz-1.27),0xe0b64a));
   const cc=[0x5fae68,0xf3e2b6,0xc9713f,0x86c58c];for(let i=0;i<6;i++)for(let j=0;j<5;j++)bl.push(B(.325,.1,.33,bx-.82+i*.328,.59,bz-.28+j*.325,cc[(i+j*2)%4],0));
   const bo=new THREE.Mesh(merge(bl),L());bo.castShadow=bo.receiveShadow=true;bed.add(bo);addCol(ROOM.x+bx,ROOM.z+bz-.55,1.0);addCol(ROOM.x+bx,ROOM.z+bz+.5,1.0);T.bed=bed;
+  // peřina, která je přikryje
+  {const q2=new THREE.SphereGeometry(1,40,24,0,6.2832,0,1.75),p=q2.attributes.position,n=4;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=v=>Math.sign(v)*Math.pow(Math.abs(v),.55);p.setXYZ(i,f(x)*1.02,Math.pow(Math.max(0,y),.6)*.74+(y<0?-.06:0)+.03*Math.sin(x*9)*Math.cos(z*7),f(z)*.92)}q2.computeVertexNormals();
+   const c=document.createElement('canvas');c.width=c.height=256;const g2=c.getContext('2d');for(let i=0;i<6;i++)for(let j=0;j<6;j++){g2.fillStyle=['#5fae68','#f3e2b6','#c9713f','#86c58c'][(i+j*2)%4];g2.fillRect(i*43,j*43,43,43)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const u=q2.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)*.48+.5,p.getZ(i)*.48+.5);
+   T.quilt=new THREE.Mesh(q2,lambert({map:t}));T.quilt.position.set(bx,.6,bz+.42);T.quilt.castShadow=T.quilt.receiveShadow=true;T.quilt.visible=false;g.add(T.quilt)}
   // koberec, stolek, křesílka, lampička, girlanda
   const rug=[];for(let i=5;i>0;i--)rug.push(col(new THREE.CylinderGeometry(i*.27,i*.27,.012+.006*(5-i),30).translate(.75,.012+.004*(5-i),.35),[0x3f8763,0xf3e2b6,0xc9713f,0xf3e2b6,0x5fae68][i-1]));add(rug,L(),false);
   const tb=[K(.62,.62,.08,2.6,.62,.95,0xb08558),K(.09,.2,.6,2.6,.3,.95,0x75573f),K(.08,.06,.12,2.4,.72,.85,0xfff4e0),K(.08,.06,.12,2.8,.72,1.05,0x9fd0a8),col(at(new THREE.SphereGeometry(.13,10,8),2.6,.72,1.2,0,0,0,[1,.6,1]),0xd9a45a)];for(const[x,z]of[[1.75,1.05],[3.35,.7]])tb.push(K(.27,.24,.4,x,.2,z,0x9b7452),K(.29,.29,.07,x,.42,z,0xc9713f));add(tb);addCol(ROOM.x+2.6,ROOM.z+.95,.6);addCol(ROOM.x+2.35,ROOM.z-hz+.3,.75);
