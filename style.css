@@ -30,20 +30,17 @@ h1,h2,h3{font-family:Almendra,serif;font-weight:700;line-height:1.1;text-wrap:ba
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud>*,#hud button{pointer-events:auto}
 #quests{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:min(310px,calc(100vw - 24px));background:linear-gradient(100deg,rgba(15,42,48,.86),rgba(15,42,48,.55));border-radius:4px 18px 18px 18px;pointer-events:none;border-left:4px solid var(--clover)}
-#qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;padding:8px 14px;text-align:left;min-height:44px}
-#qtitle{font:700 21px/1.1 Almendra,serif;color:var(--moon)}
-#qfold{font-size:14px;opacity:.75}
-#qlist{list-style:none;padding:0 14px 11px}
-#quests.fold #qlist{display:none}
-#qlist li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:5px 0;align-items:start;line-height:1.25}
-#qlist li+li{border-top:1px solid rgba(196,242,205,.14)}
-#qlist i{width:20px;height:20px;border-radius:50%;margin-top:1px;background:var(--clover);box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--clover)}
+#quests h2{font:700 20px/1.1 Almendra,serif;color:var(--moon);padding:10px 14px 2px}
+#qlist{list-style:none;padding:0 14px 8px}
+#qlist li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 0;align-items:start;line-height:1.25}
+#qlist i{width:18px;height:18px;border-radius:50%;margin-top:2px;background:var(--clover);box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--clover)}
 #qlist .v i{background:var(--rust);box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--rust)}
 #qlist .both i,#qlist .any i{background:linear-gradient(90deg,var(--clover) 50%,var(--rust) 50%);box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--moon)}
-#qlist small{display:block;font-size:15px;color:#cfe6dc}
+#qlist small{display:block;font-size:15px;color:#d5eae0}
 #qlist em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--moon)}
-#qlist .other{opacity:.62}#qlist .lock{opacity:.5}
-#qlist .ok b{text-decoration:line-through;opacity:.7}
+#qlist .other{opacity:.7;border-top:1px solid rgba(196,242,205,.16);margin-top:3px}#qlist .other i{width:10px;height:10px;margin:5px 4px;box-shadow:none}
+#qgo{margin:0 0 -14px 14px;min-height:40px;padding:6px 18px;background:var(--clover);color:#0f2a30;font-weight:700;border-radius:20px}
+#qgo:hover{background:#8ee79b}
 #tools{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px}
 #bHome{background:var(--moon)!important;color:#1d3a2c!important}
 #tools button,#actions button{padding:0;width:48px;height:48px;border-radius:50%;position:relative;display:grid;place-items:center}
@@ -123,3 +120,20 @@ dialog button{background:#22585a}dialog button:hover{background:#2c6c6d}dialog .
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .loading #menu .btns{visibility:hidden}
+
+/* rady, rozhovory, noc */
+#tip{position:fixed;left:50%;bottom:calc(190px + var(--sb));transform:translateX(-50%);width:min(88vw,380px);background:var(--paper);color:#17383a;border-radius:4px 20px 20px 20px;padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:4}
+#tip p{flex:1;font-weight:700;line-height:1.3}#tip button{background:#1c4a47;color:var(--paper);min-height:42px;padding:8px 14px}
+#say{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);width:min(56vw,620px);text-align:center;pointer-events:none;z-index:4;text-shadow:0 2px 8px #04121a,0 0 3px #04121a}
+#say b{font:700 19px Almendra;color:var(--clover)}#say.v b{color:var(--rust)}#say p{font-size:clamp(19px,2.6vw,24px);line-height:1.3;font-weight:700}
+#fade,#night{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:7;background:#0a1c26}
+#fade.on{opacity:1}
+#night{transition:opacity 1.6s;background:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(2px 2px at 34% 12%,#ffe39a,transparent),radial-gradient(1.5px 1.5px at 58% 27%,#fff,transparent),radial-gradient(2px 2px at 81% 16%,#fff,transparent),radial-gradient(1.5px 1.5px at 91% 38%,#ffe39a,transparent),radial-gradient(1.5px 1.5px at 21% 52%,#fff,transparent),radial-gradient(2px 2px at 71% 60%,#fff,transparent),linear-gradient(#0b1440,#24406e);display:grid;place-items:center}
+#night.on{opacity:1}#night p{font:700 clamp(36px,9vw,64px) Almendra;color:var(--moon)}
+.fb{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.fb #fnext{margin:0}
+.quick{display:flex;gap:10px;margin-top:10px}.quick button{flex:1;padding:10px;font-size:16px;background:rgba(15,42,48,.6)}
+.loading #menu .quick{visibility:hidden}
+.kv{display:flex;justify-content:space-between;gap:12px;margin-top:6px}.kv b{color:var(--moon)}#book small{opacity:.8;font-size:15px}
+.album{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.album span{background:#22585a;border-radius:10px;padding:4px 10px}.album .no{opacity:.55}
+@media(orientation:portrait) and (max-width:560px){#say{width:90vw;bottom:calc(236px + var(--sb))}#tip{bottom:calc(250px + var(--sb))}}
+@media(orientation:landscape) and (max-height:470px){#tip{bottom:90px}#say{bottom:12px;width:48vw}.quick button{min-height:40px;padding:6px}#quests h2{padding-top:7px}}

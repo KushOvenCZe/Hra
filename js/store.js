@@ -20,6 +20,8 @@ export class Store{
     if(Array.isArray(o.c)){const s=new Set(this.msgs.map(m=>m.i));for(const m of o.c)if(m&&typeof m.x==='string'&&typeof m.i==='string'&&(m.r==='z'||m.r==='v')&&!s.has(m.i)){const n={i:m.i,r:m.r,t:+m.t||0,x:m.x.slice(0,300)};this.msgs.push(n);neu.msgs.push(n)}
       this.msgs.sort((a,b)=>a.t-b.t);this.msgs=this.msgs.slice(-60)}
     if(!quiet&&(neu.mem||neu.items.length||neu.msgs.length||neu.regs.length))this.save();return neu}
+  // krátký otisk stavu: když ho má protějšek jiný, stav se pošle znovu
+  digest(){let t=0;for(const k in this.reg)t=(t+this.reg[k].t)%1e9;return this.items.size+'.'+this.mem+'.'+t+'.'+(this.msgs.length?this.msgs[this.msgs.length-1].i:'')}
   touch(quiet){this.save();if(!quiet)this.onChange()}
   save(){clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),250)}
   flush(){try{localStorage.setItem(this.slot,JSON.stringify(this.json()))}catch{}}

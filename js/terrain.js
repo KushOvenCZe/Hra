@@ -26,19 +26,23 @@ export function height(x,z){
 export const onBridge=(x,z)=>{const u=(x-z)*S2-36,w=(x+z)*S2;return Math.abs(w)<1.5&&Math.abs(u)<6.4};
 export const onPier=(x,z)=>Math.abs(x)<1.5&&z>27&&z<40;
 export const bridgeY=(x,z)=>{const u=(x-z)*S2-36;return .82+.75*Math.cos(Math.min(1,Math.abs(u)/6.4)*Math.PI/2)};
+// Vnitřek domečku stojí stranou krajiny, chodí se do něj dveřmi
+export const ROOM={x:0,z:170,hx:4,hz:3.2,door:[0,172.2],bed:[-2.65,168.6],out:[-9,-46.9]};
+export const inside=z=>z>150;
 export const world={bridgeOpen:false,cols:[]};
-export function ground(x,z){if(onBridge(x,z)&&world.bridgeOpen)return Math.max(height(x,z),bridgeY(x,z));if(onPier(x,z))return Math.max(height(x,z),.42);return height(x,z)}
+export function ground(x,z){if(inside(z))return 0;if(onBridge(x,z)&&world.bridgeOpen)return Math.max(height(x,z),bridgeY(x,z));if(onPier(x,z))return Math.max(height(x,z),.42);return height(x,z)}
 export function blocked(x,z){
+  if(inside(z))return Math.abs(x-ROOM.x)>ROOM.hx-.35||Math.abs(z-ROOM.z)>ROOM.hz-.35;
   if(Math.hypot(x,z)>R)return true;
   if(onBridge(x,z)&&world.bridgeOpen)return false;
   if(onPier(x,z))return false;
-  return height(x,z)<WATER+.12;
+  return height(x,z)<WATER+.4;
 }
 export const addCol=(x,z,r)=>{const c={x,z,r};world.cols.push(c);return c};
 export function resolve(p,r=.4){for(const c of world.cols){const dx=p.x-c.x,dz=p.z-c.z,m=c.r+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const d=Math.sqrt(d2);p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}}
 export const isFree=(x,z,m=1)=>!blocked(x,z)&&height(x,z)>-.2&&Math.hypot(x,z)<R-3&&!world.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+m);
 // Opakovatelně náhodné body – oba hráči vidí předměty na stejných místech
-export function scatter(seed,cx,cz,r0,r1,n,gap=4){const q=rng(seed),out=[];let t=0;
+export function scatter(seed,cx,cz,r0,r1,n,gap=4,both){const q=rng(seed),out=[],sd=Math.sign(riverD(cx,cz));let t=0;
   while(out.length<n&&t++<900){const a=q()*6.283,d=r0+(r1-r0)*Math.sqrt(q()),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,g=t>500?1.5:gap;
-    if(isFree(x,z,.8)&&!out.some(o=>Math.hypot(o[0]-x,o[1]-z)<g))out.push([x,z])}
+    if(isFree(x,z,1.25)&&Math.hypot(x,z)<63&&(both||riverD(x,z)*sd>5.5)&&!out.some(o=>Math.hypot(o[0]-x,o[1]-z)<g))out.push([x,z])}
   return out}

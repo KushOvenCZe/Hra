@@ -31,7 +31,7 @@ export const cleanCode=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''
 export class Net{
   constructor(code,cb,only){this.cb=cb;this.only=only;this.id=Math.random().toString(36).slice(2,10);this.seq=0;this.seen={};this.start(code)}
   async start(code){const raw=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
-    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('nerozlucni-3d-v1'),iterations:120000},raw,512));
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('nerozlucni-3d-v2'),iterations:120000},raw,512));
     this.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
     const topic='nerozlucni/'+[...bits.slice(32,48)].map(b=>b.toString(16).padStart(2,'0')).join('');
     if(this.closed)return;const b=new URLSearchParams(location.search).get('broker');
