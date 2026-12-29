@@ -303,5 +303,5 @@ function tick(dt){time+=dt;
 
 (async()=>{await wait();T=buildWorld(scene,Q);uPv=T.leafMat.userData.PV;ch.z=makeGhost();ch.v=makeSquirrel();boy=makeGhost({child:true,color:0xa6efb0});boy.root.visible=false;boy.root.scale.setScalar(.4);scene.add(ch.z.root,ch.v.root,boy.root);bursts=new Bursts(scene);T.onFlash=()=>setTimeout(()=>sound('thunder'),500);
   composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.34,.45,1);composer.addPass(bloom);composer.addPass(new OutputPass);
-  setQuality(Q);T.setHome(0,0);bind();menu();$('#load').hidden=true;last=performance.now();requestAnimationFrame(frame);
+  setQuality(Q);T.setHome(0,0);bind();menu();$('#load').hidden=true;document.body.classList.remove('loading');last=performance.now();requestAnimationFrame(frame);
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__g:{S,body,input,start,T,tick,ch,get cur(){return cur},objs,isDone,cnt,need,refresh,endFilm,emote,setQuality,get act(){return act},dist,bp,beatTap,get time(){return time},cam,renderer}})})();

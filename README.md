@@ -40,6 +40,8 @@ Kdo má kód, ten se do světa dostane, proto ho neposílejte nikomu dalšímu.
 Postup je uložený v obou zařízeních a při každém setkání se sloučí. Veřejné servery nic nezaručují,
 takže společný svět drží hlavně tahle dvě zařízení. Fotky zůstávají jen v zařízení, kde vznikly.
 
+Když se hra nemůže spojit, otevřete `spojeni.html`. Ukáže, který server z vaší sítě jede.
+
 ## Spuštění u sebe
 
 ```

@@ -121,3 +121,5 @@ dialog button{background:#22585a}dialog button:hover{background:#2c6c6d}dialog .
 #decor{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px}#decor button{display:flex;flex-direction:column;align-items:center;font-size:16px;gap:2px}#decor span{font-size:28px}
 #roofs{display:flex;gap:10px}#roofs button{width:52px;height:46px;padding:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.loading #menu .btns{visibility:hidden}

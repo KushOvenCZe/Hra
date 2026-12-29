@@ -1,6 +1,6 @@
 // Spojení dvou telefonů přes veřejné MQTT servery. Obsah je zašifrovaný klíčem z kódu světa (AES-GCM),
 // server tedy vidí jen nečitelná data. Nepotřebuje účet, vlastní server ani TURN.
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+export const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const te=new TextEncoder,td=new TextDecoder;
 const len=n=>{const o=[];do{let b=n%128;n=n>>7;if(n)b|=128;o.push(b)}while(n);return o};
 const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
@@ -29,13 +29,13 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>AB[b%AB.length]).join('').replace(/(.{4})(?=.)/g,'$1-');
 export const cleanCode=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===12?c.replace(/(.{4})(?=.)/g,'$1-'):''};
 export class Net{
-  constructor(code,cb){this.cb=cb;this.id=Math.random().toString(36).slice(2,10);this.seq=0;this.seen={};this.start(code)}
+  constructor(code,cb,only){this.cb=cb;this.only=only;this.id=Math.random().toString(36).slice(2,10);this.seq=0;this.seen={};this.start(code)}
   async start(code){const raw=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
     const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('nerozlucni-3d-v1'),iterations:120000},raw,512));
     this.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
     const topic='nerozlucni/'+[...bits.slice(32,48)].map(b=>b.toString(16).padStart(2,'0')).join('');
     if(this.closed)return;const b=new URLSearchParams(location.search).get('broker');
-    this.c=(b&&/^wss?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(b)?[b]:BROKERS).map(u=>new Mqtt(u,topic,d=>this.recv(d),()=>this.cb.state(this.online)))}
+    this.c=(b&&/^wss?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(b)?[b]:this.only||BROKERS).map(u=>new Mqtt(u,topic,d=>this.recv(d),()=>this.cb.state(this.online)))}
   get online(){return!!this.c?.some(x=>x.ok)}
   async recv(d){let o;try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},this.key,d.slice(12));o=JSON.parse(td.decode(p))}catch{return}
     if(o.id===this.id)return;if(o.k!=='s'){if(o.n<=(this.seen[o.id]||0))return;this.seen[o.id]=o.n}this.cb.msg(o)}
