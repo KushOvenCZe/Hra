@@ -9,8 +9,8 @@
 <title>Nerozluční</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍀</text></svg>">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=2","./js/characters.js":"./js/characters.js?v=2","./js/critters.js":"./js/critters.js?v=2","./js/game.js":"./js/game.js?v=2","./js/input.js":"./js/input.js?v=2","./js/nav.js":"./js/nav.js?v=2","./js/net.js":"./js/net.js?v=2","./js/props.js":"./js/props.js?v=2","./js/room.js":"./js/room.js?v=2","./js/store.js":"./js/store.js?v=2","./js/story.js":"./js/story.js?v=2","./js/terrain.js":"./js/terrain.js?v=2","./js/util.js":"./js/util.js?v=2","./js/voice.js":"./js/voice.js?v=2","./js/world.js":"./js/world.js?v=2"}}</script>
 </head>
 <body class="in-menu loading">
 <canvas id="stage" aria-label="Kouzelný les"></canvas>
@@ -19,7 +19,7 @@
 <div id="pointer" hidden><i></i><span></span></div>
 
 <div id="hud" hidden>
-  <section id="quests" aria-label="Úkoly"><button id="qhead" aria-expanded="true"><b id="qtitle"></b><span id="qfold">Skrýt</span></button><ul id="qlist"></ul></section>
+  <section id="quests" aria-label="Úkoly"><h2 id="qtitle"></h2><ul id="qlist"></ul><button id="qgo">Doveď mě</button></section>
   <div id="partner"><i></i><span></span></div>
   <nav id="tools">
     <button id="bHome" aria-label="Zařídit domov" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></svg></button>
@@ -30,7 +30,7 @@
   </nav>
   <div id="stick"><div id="knob"></div></div>
   <div id="emotes" hidden>
-    <button data-e="wave">👋<span>Zamávat</span></button><button data-e="hug">🤗<span>Obejmout</span></button><button data-e="heart">💚<span>Srdíčko</span></button><button data-e="dance">🎵<span>Tančit</span></button><button data-e="sit">🌿<span>Sednout si</span></button>
+    <button data-e="wave">👋<span>Zamávat</span></button><button data-e="hug">🤗<span>Obejmout</span></button><button data-e="kiss">💋<span>Políbit</span></button><button data-e="heart">💚<span>Srdíčko</span></button><button data-e="dance">🎵<span>Tančit</span></button><button data-e="sit">🌿<span>Sednout si</span></button>
   </div>
   <div id="actions">
     <button id="bSwitch" hidden></button>
@@ -40,9 +40,12 @@
   </div>
   <button id="beat" hidden><i></i><b>Krok</b><span></span></button>
 </div>
+<div id="tip" hidden><p></p><button>Rozumím</button></div>
+<div id="say" hidden><b></b><p></p></div>
+<div id="night"><p id="nightT"></p></div><div id="fade"></div>
 <div id="toasts" role="status"></div>
 
-<div id="film" hidden><div class="bar"></div><div class="bar low"><p id="fwho"></p><h2 id="ftitle"></h2><p id="ftext"></p><button id="fnext" class="gold">Dál</button></div></div>
+<div id="film" hidden><div class="bar"></div><div class="bar low"><p id="fwho"></p><h2 id="ftitle"></h2><p id="ftext"></p><div class="fb"><button id="fnext" class="gold">Dál</button><button id="fvoice"></button></div></div></div>
 
 <main id="menu">
   <div class="sheet" id="mHome">
@@ -54,6 +57,7 @@
       <button id="mJoin">Mám kód od svého protějšku</button>
       <button id="mLocal">Hrát na jednom zařízení</button>
     </div>
+    <div class="quick"><button id="mVoice"></button><button data-set>Nastavení</button></div>
   </div>
   <div class="sheet" id="mRole" hidden>
     <h2>Kým budeš?</h2>
@@ -76,6 +80,6 @@
 <dialog id="dSet"><header><h2>Nastavení</h2><button data-close>Zavřít</button></header><div id="settings"></div></dialog>
 <dialog id="dDecor"><header><h2>Zařídit domov</h2><button data-close>Zavřít</button></header><p>Vybraná věc se postaví před tebe. Pak ji můžeš zase sebrat a dát jinam.</p><div id="decor"></div><h3>Barva střechy</h3><div id="roofs"></div></dialog>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js?v=2"></script>
 </body>
 </html>
