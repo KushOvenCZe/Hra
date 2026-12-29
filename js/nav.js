@@ -7,7 +7,8 @@ function build(){const g=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N
   grid=g;ver=world.bridgeOpen+':'+world.cols.length}
 const cell=(x,z)=>{const i=Math.floor((x-O)/S),j=Math.floor((z-O)/S);return i<0||j<0||i>=N||j>=N?-1:j*N+i};
 function free(c){if(c<0)return-1;if(!grid[c])return c;const ci=c%N,cj=c/N|0;for(let r=1;r<7;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const a=ci+i,b=cj+j;if(a>=0&&b>=0&&a<N&&b<N&&!grid[b*N+a])return b*N+a}return-1}
-const los=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.5);for(let k=0;k<=n;k++){const c=cell(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n);if(c<0||grid[c])return false}return true};
+// přímý průchod: hrubá mřížka kvůli stromům a jemná kontrola vody na šířku postavy, ať se cesta nezkrátí přes břeh
+const los=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0)||1,n=Math.ceil(d/.22),px=-(z1-z0)/d*.3,pz=(x1-x0)/d*.3;for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n,c=cell(x,z);if(c<0||grid[c]||blocked(x,z)||(k>2&&k<n-2&&(blocked(x+px,z+pz)||blocked(x-px,z-pz))))return false}return true};
 export function path(x0,z0,x1,z1){
   if(inside(z0)||inside(z1))return inside(z0)===inside(z1)?[[x1,z1]]:null;
   if(!grid||ver!==world.bridgeOpen+':'+world.cols.length)build();

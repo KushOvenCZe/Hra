@@ -9,8 +9,8 @@
 <title>Nerozluční</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍀</text></svg>">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=2","./js/characters.js":"./js/characters.js?v=2","./js/critters.js":"./js/critters.js?v=2","./js/game.js":"./js/game.js?v=2","./js/input.js":"./js/input.js?v=2","./js/nav.js":"./js/nav.js?v=2","./js/net.js":"./js/net.js?v=2","./js/props.js":"./js/props.js?v=2","./js/room.js":"./js/room.js?v=2","./js/store.js":"./js/store.js?v=2","./js/story.js":"./js/story.js?v=2","./js/terrain.js":"./js/terrain.js?v=2","./js/util.js":"./js/util.js?v=2","./js/voice.js":"./js/voice.js?v=2","./js/world.js":"./js/world.js?v=2"}}</script>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=3","./js/characters.js":"./js/characters.js?v=3","./js/critters.js":"./js/critters.js?v=3","./js/game.js":"./js/game.js?v=3","./js/input.js":"./js/input.js?v=3","./js/nav.js":"./js/nav.js?v=3","./js/net.js":"./js/net.js?v=3","./js/props.js":"./js/props.js?v=3","./js/room.js":"./js/room.js?v=3","./js/store.js":"./js/store.js?v=3","./js/story.js":"./js/story.js?v=3","./js/terrain.js":"./js/terrain.js?v=3","./js/util.js":"./js/util.js?v=3","./js/voice.js":"./js/voice.js?v=3","./js/world.js":"./js/world.js?v=3"}}</script>
 </head>
 <body class="in-menu loading">
 <canvas id="stage" aria-label="Kouzelný les"></canvas>
@@ -19,8 +19,12 @@
 <div id="pointer" hidden><i></i><span></span></div>
 
 <div id="hud" hidden>
-  <section id="quests" aria-label="Úkoly"><h2 id="qtitle"></h2><ul id="qlist"></ul><button id="qgo">Doveď mě</button></section>
-  <div id="partner"><i></i><span></span></div>
+  <section id="quests" aria-label="Úkoly">
+    <button id="qrow" aria-expanded="false" aria-controls="qmore"><i></i><b id="qname"></b><em id="qcnt"></em><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button id="qgo" aria-label="Doveď mě k úkolu"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
+    <div id="qmore"><div><h2 id="qtitle"></h2><p id="qhint"></p><ul id="qlist"></ul></div></div>
+  </section>
+  <div id="partner"><i></i><b id="pName"></b><span id="pMore"></span></div>
   <nav id="tools">
     <button id="bHome" aria-label="Zařídit domov" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></svg></button>
     <button id="bBook" aria-label="Kronika"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.7v13.4c3-.3 6 .1 8 1.8 2-1.7 5-2.1 8-1.8V4.3c-3-.3-6 .1-8 1.7zM12 6v13.5"/></svg></button>
@@ -80,6 +84,6 @@
 <dialog id="dSet"><header><h2>Nastavení</h2><button data-close>Zavřít</button></header><div id="settings"></div></dialog>
 <dialog id="dDecor"><header><h2>Zařídit domov</h2><button data-close>Zavřít</button></header><p>Vybraná věc se postaví před tebe. Pak ji můžeš zase sebrat a dát jinam.</p><div id="decor"></div><h3>Barva střechy</h3><div id="roofs"></div></dialog>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
-<script type="module" src="js/game.js?v=2"></script>
+<script type="module" src="js/game.js?v=3"></script>
 </body>
 </html>

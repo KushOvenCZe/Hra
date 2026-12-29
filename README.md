@@ -8,7 +8,7 @@ Běží jako obyčejné statické stránky (GitHub Pages), nic se neinstaluje an
 - **Založit náš svět** vytvoří kód a odkaz. Druhý hráč odkaz otevře a potvrdí postavu.
 - **Hrát na jednom zařízení**: druhá postava chodí s tebou a tlačítkem se mezi nimi přepíná. Hodí se i na vyzkoušení.
 - Mobil: levá strana obrazovky je joystick, tahem po pravé se otáčí pohled, dvěma prsty se přibližuje.
-- Ťuknutím na zem tam postava dojde sama. Tlačítko **Doveď mě** ji dovede k úkolu.
+- Ťuknutím na zem tam postava dojde sama. Zelená šipka u úkolu ji dovede k cíli. Ťuknutím na úkol se rozbalí popis.
 - Počítač: WASD nebo šipky, mezerník skok, E akce, myš otáčí pohled.
 
 ## Příběh a úkoly
@@ -38,7 +38,7 @@ Po konci příběhu zbývají stále nové společné vzpomínky, spaní a nové
 | `lib/` | Three.js a písma uložené přímo v repozitáři |
 | `archiv-2d/` | původní 2D prototypy a návrh Firebase |
 
-Při větší změně zvyšte v `index.html` číslo `?v=2`, jinak telefony chvíli ukazují starou verzi.
+Při větší změně zvyšte v `index.html` číslo `?v=3`, jinak telefony chvíli ukazují starou verzi.
 
 Hlasy byly vytvořené v ElevenLabs.
 
