@@ -1,6 +1,6 @@
 // Spojení dvou telefonů přes veřejné MQTT servery. Obsah je zašifrovaný klíčem z kódu světa (AES-GCM),
 // server tedy vidí jen nečitelná data. Nepotřebuje účet, vlastní server ani TURN.
-export const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+export const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const te=new TextEncoder,td=new TextDecoder;
 const len=n=>{const o=[];do{let b=n%128;n=n>>7;if(n)b|=128;o.push(b)}while(n);return o};
 const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
