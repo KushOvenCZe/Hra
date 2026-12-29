@@ -34,7 +34,7 @@ chlapeček s nimi roste a u domečku se dá stavět.
 
 ## Online spojení
 
-Telefony si posílají zprávy přes dva veřejné MQTT servery (EMQX a HiveMQ) najednou, stačí když jede jeden.
+Telefony si posílají zprávy přes tři veřejné MQTT servery (EMQX, HiveMQ a Eclipse) najednou, stačí když jede jeden.
 Obsah je zašifrovaný klíčem odvozeným z kódu světa, takže server vidí jen nečitelná data.
 Kdo má kód, ten se do světa dostane, proto ho neposílejte nikomu dalšímu.
 Postup je uložený v obou zařízeních a při každém setkání se sloučí. Veřejné servery nic nezaručují,
