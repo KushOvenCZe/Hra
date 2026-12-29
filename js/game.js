@@ -185,7 +185,7 @@ function fade(fn){if(S.fade)return;S.fade=true;const f=$('#fade');f.classList.ad
 function goDoor(){const ins=inside(me().z);if(!ins&&!homeReady())return;go=null;fade(()=>{const t=ins?[DOOR[0],DOOR[1]+1]:[DOORI[0],DOORI[1]-.7],put=r=>{const b=body[r],s=r===S.me?0:.9;b.x=t[0]+s;b.z=t[1];b.gy=null;b.air=0;b.vy=0;b.ry=ins?0:Math.PI;b.p=null};put(S.me);if(S.mode==='local'&&S.follow)put(other());vx=vz=0;input.yaw=ins?0:.35;if(!ins)updateFrames();netDirty=true})}
 function updateFrames(){const l=photos();T.frames.forEach((f,i)=>{const p=l[i];if(!p||f.userData.t===p.t)return;f.userData.t=p.t;const im=new Image;im.onload=()=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;f.material.map=t;f.material.color.set(0xffffff);f.material.needsUpdate=true};im.src=p.d})}
 const bedPos=r=>[ROOM.bed[0]+(r==='z'?-.46:.46),ROOM.bed[1]+.95];
-function lieDown(r){const b=body[r],p=bedPos(r);b.x=p[0];b.z=p[1];b.ry=0;b.sp=0;vx=vz=0;ch[r].play('lie',time);if(r===S.me){emoteN++;S.lastE='lie';netDirty=true;S.lieT=0}}
+function lieDown(r){const b=body[r],p=bedPos(r);b.x=p[0];b.z=p[1];b.ry=0;b.sp=0;vx=vz=0;ch[r].play('lie',time);if(r===S.me){go=null;emoteN++;S.lastE='lie';netDirty=true;S.lieT=0}}
 function standUp(){const c=ch[S.me],b=me();if(c.emote==='lie'){b.x=ROOM.bed[0]+1.55;b.z=ROOM.bed[1]+(S.me==='z'?.2:1.1);b.gy=null}c.emote='';netDirty=true}
 function homeTick(dt){const A=me(),ins=inside(A.z);
   if(S.night){const n=S.night;n.t+=dt;if(n.t>2.6&&!n.done){n.done=true;const q=cur.quests.find(q=>q.type==='sleep'&&isOpen(q)&&!isDone(q));S.store.set('wake',Date.now());if(S.me==='z'||S.mode==='local'||!S.peer.on)S.store.set('day',(S.store.get('day',1)|0)+1);n.q=q}
@@ -235,7 +235,7 @@ function step(p,dx,dz){const ox=p.x,oz=p.z;p.x+=dx;p.z+=dz;resolve(p);if(blocked
 let vx=0,vz=0,go=null;
 // chůze ťuknutím nebo na „Doveď mě": trasa kolem stromů i přes most
 function goTo(x,z,opt={}){const A=me(),p=path(A.x,A.z,x,z);if(!p){go=null;return false}const e=p[p.length-1],ed=Math.hypot(e[0]-x,e[1]-z);if(ed>.05&&ed<2.6&&!inside(z))p.push([x,z]);go={p,x,z,stop:opt.stop??.35,t:0,bad:0,door:opt.door};if(opt.mark!==false){tapRing.position.set(x,ground(x,z)+.06,z);tapRing.visible=true;tapRing.userData.t=1}return true}
-function guide(){const t=target();if(!t)return;hideTip();goTo(t.x,t.z,{stop:t.stop??1,mark:false,door:t.door})}
+function guide(){const t=target();if(!t||ch[S.me].emote==='lie')return;hideTip();goTo(t.x,t.z,{stop:t.stop??1,mark:false,door:t.door})}
 const tapRing=ring(.55,0xffe39a);tapRing.visible=false;scene.add(tapRing);tapRing.userData.t=0;
 function tapAt(px,py){if(!S.playing||S.film||S.night||!input.enabled)return;const nd=new THREE.Vector3(px/innerWidth*2-1,1-py/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize(),p=cam.position.clone();const A=me();
   for(let i=0;i<260;i++){p.addScaledVector(nd,.16);if(inside(A.z)!==inside(p.z)&&i>40)break;if(p.y<=ground(p.x,p.z)+.02){if(Math.hypot(p.x-A.x,p.z-A.z)<42)goTo(p.x,p.z);return}}}
