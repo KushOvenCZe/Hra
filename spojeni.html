@@ -1,0 +1,8 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zkouška spojení</title><link rel="stylesheet" href="style.css"><style>main{padding:28px 24px;max-width:560px}li{margin:14px 0;font-size:19px}h1{font-size:44px}a{color:var(--moon)}</style></head><body><main><h1>Zkouška spojení</h1><p>Pošle zprávu přes každý server a počká, až se vrátí. Hře stačí jeden funkční.</p><ul id="l"></ul><p><a href="./">Zpět do hry</a></p></main>
+<script type="module">
+import {Net,BROKERS,newCode} from './js/net.js';
+for(const url of BROKERS){const li=document.createElement('li'),name=new URL(url).hostname;li.textContent=name+': zkouším…';document.querySelector('#l').append(li);const code=newCode();let t0=0,done=false,best=1e9,n=0;
+ const b=new Net(code,{state(){},msg(o){if(o.k==='t'){n++;best=Math.min(best,performance.now()-o.t);done=true;li.textContent=name+': funguje, zpráva dorazí za '+Math.round(best)+' ms ('+n+' z 10)'}}},[url]);
+ const a=new Net(code,{msg(){},state(){}},[url]);let i=0;const iv=setInterval(()=>{if(a.online&&b.online&&i<10){i++;a.send('t',{t:performance.now()},'zp')}if(i>=10)setTimeout(()=>{a.close();b.close()},3000),clearInterval(iv)},250);
+ setTimeout(()=>{if(!done){clearInterval(iv);a.close();b.close();li.textContent=name+': nejde se připojit'}},15000)}
+</script></body></html>
