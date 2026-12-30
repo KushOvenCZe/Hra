@@ -25,15 +25,8 @@ class Mqtt{
   kick(){if(!this.ok&&this.ws?.readyState!==0){clearTimeout(this.rt);this.wait=1500;this.open()}}
   close(){this.dead=true;clearTimeout(this.rt);clearInterval(this.ping);this.ws?.close()}
 }
-// Kód světa: 9 znaků, které se nedají splést (bez 0 a O, 1 a I, 5 a S, 2 a Z, 8 a B…), a desátý je kontrolní.
-// Starší světy mají dvanáct znaků bez kontroly a fungují dál.
-const AB='ACDEFHJKMNPRTUVWXY3479';
-// váhy nesoudělné s 22, takže jeden špatný znak pozná vždycky
-const check=s=>AB[[...s].reduce((h,c,i)=>h+(AB.indexOf(c)+1)*[1,3,5,7,9,13,15,17,19][i],0)%AB.length];
-const fmt=c=>c.length===10?c.slice(0,5)+'-'+c.slice(5):c.replace(/(.{4})(?=.)/g,'$1-');
-export const newCode=()=>{const s=Array.from(crypto.getRandomValues(new Uint32Array(9)),b=>AB[b%AB.length]).join('');return fmt(s+check(s))};
-export const cleanCode=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===12||(c.length===10&&[...c].every(x=>AB.includes(x))&&check(c.slice(0,9))===c[9])?fmt(c):''};
-export const codeError=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return!c?'Napiš kód, který ti protějšek poslal.':c.length===10?'V kódu je překlep. Porovnej ho znak po znaku.':`Kód má deset znaků, třeba KET74-HRAYY. Napsal jsi ${c.length}.`};
+// Svět se otevírá čtyřmístným PINem. Dvanáctimístné kódy z prvních verzí fungují dál přes „Pokračovat“ a odkaz.
+export const cleanCode=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return/^\d{4}$/.test(c)?c:c.length===12?c.replace(/(.{4})(?=.)/g,'$1-'):''};
 export class Net{
   constructor(code,cb,only){this.cb=cb;this.only=only;this.id=Math.random().toString(36).slice(2,10);this.seq=0;this.seen={};this.start(code)}
   async start(code){const raw=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);

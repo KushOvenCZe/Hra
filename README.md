@@ -5,7 +5,7 @@ Běží jako obyčejné statické stránky (GitHub Pages), nic se neinstaluje an
 
 ## Jak se hraje
 
-- **Založit náš svět** vytvoří kód a odkaz. Druhý hráč odkaz otevře a potvrdí postavu.
+- **Hrát spolu na dvou telefonech:** oba zadají stejný čtyřmístný PIN a každý si vybere svou postavu.
 - **Hrát na jednom zařízení**: druhá postava chodí s tebou a tlačítkem se mezi nimi přepíná. Hodí se i na vyzkoušení.
 - Mobil: levá strana obrazovky je joystick, tahem po pravé se otáčí pohled, dvěma prsty se přibližuje.
 - Ťuknutím na zem tam postava dojde sama. Zelená šipka u úkolu ji dovede k cíli. Ťuknutím na úkol se rozbalí popis.
@@ -46,9 +46,9 @@ Hlasy byly vytvořené v ElevenLabs.
 
 Telefony si posílají zprávy přes čtyři veřejné MQTT servery (EMQX, HiveMQ, Eclipse a Mosquitto) najednou, stačí když mají oba společný jeden. Server se počítá, až když se od něj vrátí vlastní zpráva.
 
-Kód světa má deset znaků bez těch, co se pletou (0 a O, 1 a I, 5 a S…), poslední je kontrolní, takže překlep hra pozná. Starší dvanáctimístné kódy platí dál. Kdo je v lese 4 s sám, tomu hra zkusí najít protějšek i v ostatních světech, které telefon založil nebo navštívil. Tím se spojí i dvojice, která si kódy prohodila. Po 12 s se ukáže okno s kódem k porovnání.
-Obsah je zašifrovaný klíčem odvozeným z kódu světa, takže server vidí jen nečitelná data.
-Kdo má kód, ten se do světa dostane, proto ho neposílejte nikomu dalšímu.
+Svět otevírá čtyřmístný PIN, který oba zadají stejně. Je pohodlný, ale slabý: kdo ho uhodne, dostane se dovnitř a přečte i zprávy. Dvanáctimístné kódy z prvních verzí platí dál. Kdo je v lese sám, tomu se po 12 s ukáže okno s PINem k porovnání.
+Obsah je zašifrovaný klíčem odvozeným z PINu, takže server vidí jen nečitelná data.
+Kdo má PIN, ten se do světa dostane, proto ho neříkejte nikomu dalšímu.
 Postup je uložený v obou zařízeních a při každém setkání se sloučí. Veřejné servery nic nezaručují,
 takže společný svět drží hlavně tahle dvě zařízení. Fotky zůstávají jen v zařízení, kde vznikly.
 
@@ -61,3 +61,9 @@ python3 -m http.server 8000
 ```
 
 a otevřít `http://localhost:8000`.
+
+## Ukládání a hraní o samotě
+
+Postup se ukládá v každém telefonu a zároveň zůstává jako poslední zpráva na serverech. Kdo se připojí sám se stejným PINem, může plnit své úkoly, společné počkají na oba. Při dalším setkání se oba postupy sloučí, nic se nepřepíše.
+
+Ústa postav se hýbou podle `hlasy/usta.json` (hlasitost nahrávek patnáctkrát za vteřinu). Po výměně nahrávky je potřeba soubor přepočítat.

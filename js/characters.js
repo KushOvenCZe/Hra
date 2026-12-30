@@ -91,7 +91,7 @@ export function makeGhost(o={}){const root=new THREE.Group(),body=new THREE.Grou
     const t=new THREE.Mesh(cloverGeo(.1,.05),new THREE.MeshStandardMaterial({color:0x5fcf6a,emissive:0x2fae58,emissiveIntensity:.5}));t.position.set(0,.62,.37);t.rotation.x=-.2;body.add(t)}
   return finish(root,body,head,f,P,'z')}
 
-export function makeBunny(){const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),P={base:.17,lop:true};root.add(shadowBlob(.62),body);
+export function makeBunny(){const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),P={base:.17,lop:true,face:'b'};root.add(shadowBlob(.62),body);
   const lime=0x9fd32c,fur=rim(new THREE.MeshStandardMaterial({color:lime,roughness:.8,emissive:0x5c9a10,emissiveIntensity:.16}),0xdcff7a,2.4,.42),furV=rim(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,emissive:0x4c8010,emissiveIntensity:.16}),0xdcff7a,2.6,.25),pink=new THREE.MeshStandardMaterial({color:0xf0808a,roughness:.7,emissive:0x7a2030,emissiveIntensity:.15}),light=rim(new THREE.MeshStandardMaterial({color:0xb7e24a,roughness:.85,emissive:0x5c9a10,emissiveIntensity:.14}),0xe8ff9a,2.6,.3);
   body.add(hoodie(P,false));
   // tepláky s pruhy a tenisky
@@ -110,7 +110,7 @@ export function makeBunny(){const root=new THREE.Group(),body=new THREE.Group(),
   const f=faceMesh('b',R,.72);f.position.y=.32;head.add(f);
   // čumáček, zoubky, vousky, obočí
   for(const s of[-1,1])head.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.15,22,16).scale(1.08,.82,.8).translate(s*.1,.165,.35),light)));
-  head.add(new THREE.Mesh(new THREE.SphereGeometry(.13,18,12).scale(1,.62,.7).translate(0,.07,.34),light),new THREE.Mesh(new THREE.SphereGeometry(.062,18,14).scale(1.25,.85,.8).translate(0,.255,.468),pink));
+  P.chin=new THREE.Mesh(new THREE.SphereGeometry(.13,18,12).scale(1,.62,.7).translate(0,.07,.34),light);P.mouth=mouthMesh(.075,.07,.03);P.mouth.position.set(0,.108,.452);head.add(P.chin,P.mouth,new THREE.Mesh(new THREE.SphereGeometry(.062,18,14).scale(1.25,.85,.8).translate(0,.255,.468),pink));
   const dark=new THREE.MeshStandardMaterial({color:0x23300e,roughness:.8}),black=new THREE.MeshStandardMaterial({color:0x15170f,roughness:.9});
   head.add(new THREE.Mesh(tubeR([[-.2,.175,.405],[-.13,.115,.462],[-.04,.1,.478],[0,.125,.476],[.04,.1,.478],[.13,.115,.462],[.225,.195,.395]],.0105,.0105,30,6),dark),new THREE.Mesh(tubeR([[0,.215,.478],[0,.125,.478]],.008,.008,4,5),dark));
   const teeth=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3,emissive:0xffffff,emissiveIntensity:.12});for(const s of[-1,1])head.add(new THREE.Mesh(new THREE.BoxGeometry(.036,.052,.02).translate(s*.0195,.08,.468),teeth));
@@ -153,6 +153,8 @@ function tail(s=1){const g=new THREE.Group(),segs=[],mat=rim(new THREE.MeshStand
   let par=g,prev=V(0,0,0);for(let i=0;i<N;i++){const o=cu.getPointAt(i/N),j=new THREE.Group();j.position.copy(o).sub(prev);const m=cast(new THREE.Mesh(merge(geos[i]).translate(-o.x,-o.y,-o.z),mat));j.add(m);par.add(j);segs.push(j);par=j;prev=o}
   g.scale.setScalar(s);return{g,segs}}
 
+// ústa: tmavá dutina s jazykem, horní okraj drží na místě a otevírá se dolů
+function mouthMesh(w,h,d){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(1,20,14).scale(w,h,d).translate(0,-h*.82,0),new THREE.MeshStandardMaterial({color:0x5a1420,roughness:.8,emissive:0x2a0610})),new THREE.Mesh(new THREE.SphereGeometry(1,16,10).scale(w*.62,h*.42,d*.8).translate(0,-h*1.25,d*.42),new THREE.MeshStandardMaterial({color:0xf0808a,roughness:.5,emissive:0x5a1a24})));g.visible=false;return g}
 export function makeSquirrel(){const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),P={};root.add(shadowBlob(.6),body);
   const fur=rim(new THREE.MeshStandardMaterial({color:0xd98448,roughness:.85}),0xffc08a,2.6,.3),cream=new THREE.MeshStandardMaterial({color:0xffe9cf,roughness:.9}),hair=rim(new THREE.MeshStandardMaterial({color:0x7d4828,roughness:.6,side:THREE.DoubleSide}),0xe0a06a,2.8,.3);
   body.add(hoodie(P,false));
@@ -165,7 +167,7 @@ export function makeSquirrel(){const root=new THREE.Group(),body=new THREE.Group
   P.tail=tail(1);P.tail.g.position.set(0,.42,-.26);body.add(P.tail.g);
   head.position.y=.98;body.add(head);const R={x:.485,y:.435,z:.45,fy:-.02};
   head.add(cast(new THREE.Mesh(new THREE.SphereGeometry(1,40,30).scale(R.x,R.y,R.z).translate(0,.3,0),fur)));
-  const f=faceMesh('v',R,.7);f.position.y=.3;head.add(f);
+  const f=faceMesh('v',R,.7);f.position.y=.3;P.mouth=mouthMesh(.05,.05,.024);P.mouth.position.set(0,.162,.424);P.mouth.rotation.x=.16;head.add(f,P.mouth);
   P.ears=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(s*.29,.7,-.0);e.rotation.z=-s*.3;e.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.14,16,12).scale(.95,1.35,.6).translate(0,.1,0),fur)),new THREE.Mesh(new THREE.SphereGeometry(.09,12,10).scale(.9,1.35,.4).translate(0,.09,.055),cream));
     for(let i=0;i<5;i++)e.add(new THREE.Mesh(new THREE.ConeGeometry(.03,.2,6).translate(0,.1,0).rotateZ((i-2)*.22).translate((i-2)*.014,.23,0),fur));head.add(e);return e});
   // dlouhé vlnité vlasy: jeden objem s prameny, ofina a dva lokny vpředu
@@ -195,8 +197,8 @@ export function makeSquirrel(){const root=new THREE.Group(),body=new THREE.Group
 
 function finish(root,body,head,f,P,kind){const B0=P.base||0;P.shadow=root.children[0];
   P.wed?.forEach(o=>o.visible=false);let blink=2,cur='open',spd=0,ph=Math.random()*6,tw=0,lx=0;const r=Math.random;
-  const setF=m=>{if(m===cur)return;cur=m;f.material.map=f.material.emissiveMap=getFace(kind,m)};
-  const A={root,body,head,P,kind,emote:'',emoteAt:0,hold:false,
+  const setF=m=>{if(m===cur)return;cur=m;f.material.map=f.material.emissiveMap=getFace(P.face||kind,m)};
+  const A={root,body,head,P,kind,emote:'',emoteAt:0,hold:false,talk:0,jaw:0,
     fit:0,wed:false,paint(){const o=A.wed?(kind==='z'?[0x17181d,0xf7f3ea]:[0xfffaf2,0xf3dfe2]):OUTFITS[A.fit%OUTFITS.length];P.fab?.color.set(o[0]);P.trim?.color.set(o[1]);P.wed?.forEach(o=>o.visible=A.wed);if(P.flower)P.flower.visible=!A.wed},
     outfit(i){A.fit=i;A.paint()},wedding(v){A.wed=v;A.paint()},belly(v){if(P.belly)P.belly.visible=v},
     play(e,t){A.emote=e;A.emoteAt=t},
@@ -224,5 +226,6 @@ function finish(root,body,head,f,P,kind){const B0=P.base||0;P.shadow=root.childr
       if(A.look!=null)lx=damp(lx,clamp(A.look,-.9,.9),5,dt);head.rotation.set(damp(head.rotation.x,hx-lean*.6+.02*Math.sin(t*1.7),8,dt),lx,damp(head.rotation.z,hz+.03*Math.sin(t*.9),6,dt));
       P.ears.forEach((o,i)=>{const s=i?1:-1;o.rotation.x=damp(o.rotation.x,-.12-.55*run-.2*mv+.07*Math.sin(t*2.1+i)+(vy?-vy*.05:0),6,dt);if(P.lop){o.rotation.z=s*(.02+.05*Math.sin(t*1.6+i)+.16*run+.1*mv*Math.abs(sw)+(vy?.35:0));o.rotation.x=-.05-.35*run+(vy?-vy*.05:0)}else if(kind==='z')o.rotation.z=-s*(.16+.05*Math.sin(t*1.4+i*2))});
       P.tail?.segs.forEach((s,i)=>{s.rotation.z=.07*Math.sin(t*1.8-i*.7)*(1+mv)+.03*sw*mv-clamp(turn,-2,2)*.03;s.rotation.x=.05*Math.sin(t*1.5-i*.6)-(.1*mv+.08*run)*(i?1:.6)});
+      A.jaw=damp(A.jaw,A.talk,A.talk>A.jaw?30:18,dt);if(P.mouth){const j=A.jaw;P.mouth.visible=j>.04;P.mouth.scale.set(1-.18*j,.12+.95*j,1);if(P.chin)P.chin.position.y=-.075*j;}
       blink-=dt;if(blink<0)blink=2+r()*3.5;setF(em==='hug'||em==='heart'||em==='dance'||em==='cheer'||em==='kiss'?'happy':blink<.13||em==='lie'&&e>1.2?'blink':'open')}};
   A.outfit(0);return A}
