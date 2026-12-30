@@ -100,7 +100,7 @@ function buildQuest(q){const g=new THREE.Group();grp.add(g);const o={g,q,items:[
   if(q.type==='dance'){o.r=G(own(ring(q.r,COL.both)),...q.pos,.08);G(own(beam(COL.both,9,.8)),...q.pos)}
   if(q.type==='relay'||q.type==='do'){o.spots=q.at().map(([x,z],i)=>{const p=spotProp(q.prop,q.cols?q.cols[i%2]:q.col||0xffd98a);p.userData.max=q.same?2:1;G(p,x,z);p.rotation.y=i*1.3;return{x,z,p}});o.b=own(beam(COL.both,7,.4));o.r=own(ring(.9,COL.both));g.add(o.b,o.r)}
   if(q.type==='bells'){o.bells=q.at().map(([x,z],i)=>{const b=bell(i);G(b,x,z);b.rotation.y=i*1.571;return{x,z,b}});o.b=own(beam(COL.both,8,.5));g.add(o.b);const R=rng(q.id);let l=-1;o.seq=Array.from({length:q.n},()=>{let k;do k=R()*4|0;while(k===l);return l=k})}
-  if(q.type==='carry'){o.obj=q.obj==='log'?log():bedProp(q.obj==='cradle');g.add(o.obj);o.r=G(own(ring(1.6,COL.both)),...q.to,.08);G(own(beam(COL.both,12,.9)),...q.to);const p=S.store.get('o.'+q.id,null);o.p=p&&isFinite(p.x)&&isFinite(p.z)?{x:p.x,z:p.z}:{x:q.from[0],z:q.from[1]};o.ry=.6;o.halo=own(ring(1.9,COL.both));g.add(o.halo)}
+  if(q.type==='carry'){o.obj=q.obj==='log'?log():bedProp(q.obj==='cradle');g.add(o.obj);o.r=G(own(ring(1.6,COL.both)),...q.to,.08);o.cil=G(own(beam(COL.both,12,.9)),...q.to);o.r.visible=o.cil.visible=false;const p=S.store.get('o.'+q.id,null);o.p=p&&isFinite(p.x)&&isFinite(p.z)?{x:p.x,z:p.z}:{x:q.from[0],z:q.from[1]};o.ry=.6;o.halo=own(ring(1.9,COL.both));g.add(o.halo);o.sloup=own(beam(COL.both,12,.9));g.add(o.sloup)}
   if(q.type==='together')o.pts=q.pts.map(([x,z])=>{const r=G(own(ring(q.r,COL.both)),x,z,.1),b=G(own(beam(COL.both,14,1)),x,z);return{x,z,r,b}});
   if(q.type==='find'){const[x,z]=q.at()[0]||[-9,-36];o.h={x,z};o.gt=1}
   if(q.type==='lead'&&mine(q))o.b=G(own(beam(COL[q.who],12,.8)),...q.to);
@@ -138,7 +138,7 @@ function updateQuests(dt){
         else{act={label:'Napovědět: '+BELLC[w][1],fn:()=>{S.net?.send('tell',{r:S.me,c:w},S.me+'p');subtitle(S.me,'Zazvoň na '+BELLC[w][1]+'!',3)}};nag('b'+n,NAMES[r]+' má zazvonit na '+BELLC[w][1]+'. Napověz!',10)}}else if(close)nag('bb',missing(),14)}
     else if(q.type==='carry')updateCarry(o,q,A,B,here,ot,dt);
     else if(q.type==='together'){const n=cnt(q);o.pts.forEach((p,i)=>{p.r.visible=p.b.visible=i===n});const p=o.pts[n];if(here){if(dist(A,B)>7.5&&T.cur.storm>.3){S.wind=.4;nag('w','Vítr je pro jednoho moc silný. Držte se u sebe.',8)}if(p&&bothIn(p.x,p.z,q.r)){S.store.add(q.id+':'+n);sound('light');bursts.emit(p.x,ground(p.x,p.z)+1.4,p.z,20,COL.both,false,2)}}else if(p&&dist(A,p)<9){S.wind=.4;nag('w2','Sám bouří neprojdeš. '+missing(),12)}}
-    else if(q.type==='find'){if((o.gt-=dt)<0){const d=dist(A,o.h);o.gt=clamp(d/9,1.3,5);if(d<26)sound('giggle')}const f=dist(A,o.h)<1.7||(here&&!local&&dist(B,o.h)<1.7);if(f){S.store.add(q.id+':0');boy.play('cheer',time)}}
+    else if(q.type==='find'){if(dist(A,o.h)<26)o.ft=(o.ft||0)+dt;if(o.ft>40)nag('fi','Je kousek od tebe. Šipka ti napoví.',30);if((o.gt-=dt)<0){const d=dist(A,o.h);o.gt=clamp(d/9,1.3,5);if(d<26)sound('giggle')}const f=dist(A,o.h)<1.7||(here&&!local&&dist(B,o.h)<1.7);if(f){S.store.add(q.id+':0');boy.play('cheer',time)}}
     else if(q.type==='invite'){let bi=-1,bd=1e9;q.animals.forEach((k,i)=>{const h=S.store.has(q.id+':'+i),c=animals.by[k],b=o.marks[i];b.visible=!h;b.position.set(c.x,ground(c.x,c.z),c.z);if(!h&&dist(A,c)<bd){bd=dist(A,c);bi=i}});o.near=bi;if(bd<2.8){const k=q.animals[bi];if(q.who===S.me)act={label:'Pozvat: '+KINDS[k][0],fn:()=>{S.store.add(q.id+':'+bi);sound('collect');const c=animals.by[k];bursts.emit(c.x,ground(c.x,c.z)+1,c.z,10,[0xff8fa8,0xffe39a],true);toast(KINDS[k][0]+' moc ráda přijde'.replace('ráda',/jezek|jezevec/.test(k)?'rád':'ráda'))}};else nag('i'+q.id,'Tohohle hosta zve '+NAMES[q.who]+'.',12)}}
     else if(q.type==='fetch'){const m=animals.tom;if(m.mode==='follow'&&dist(A,m)<4.5&&cnt(q)<q.n)act={label:'Hodit míček',fn:()=>{throwBall();S.store.add(q.id+':'+cnt(q))}}}
     else if(q.type==='lead'){const t={x:q.to[0],z:q.to[1]},m=animals.tom;if(mine(q)&&dist(A,t)<5&&dist(m,t)<2.2){if(q.solo||(here&&dist(B,t)<6)){S.store.add(q.id+':0');sound('bark')}else nag('le'+q.id,missing(),12)}}
@@ -150,10 +150,13 @@ function updateQuests(dt){
 const BP=1.15,dc=(q,r)=>S.store.count(q.id+':'+r);
 function beatTap(){const q=S.dance;if(!q)return;const f=(time%BP)/BP,err=Math.min(f,1-f),n=Math.round(time/BP),b=$('#beat');if(n===beatHit)return;
   if(err<.24){beatHit=n;b.classList.add('hit');const k=dc(q,S.me);if(k<q.n)S.store.add(q.id+':'+S.me+k);else nag('dd','Ještě pár kroků pro druhého.',5);if(S.mode==='local'){const o=other(),j=dc(q,o);if(j<q.n)S.store.add(q.id+':'+o+j);ch[o].play('dance',time)}if(ch[S.me].emote!=='dance')emote('dance');else ch[S.me].emoteAt=Math.max(ch[S.me].emoteAt,time-1.2);bursts.emit(me().x,me().y+1.8,me().z,3,[0xff8fa8,0xffe39a],true)}else sound('miss')}
+const VEC={bed:['postel','posteli','ní','ji','ke dveřím domečku'],cradle:['kolébku','kolébce','ní','ji','ke dveřím domečku'],log:['kládu','kládě','ní','ji','ke stržené části mostu']};
 function updateCarry(o,q,A,B,here,ot,dt){const p=o.p,iHold=carrying===o,bHold=here&&(S.mode==='local'?iHold:S.peer.grab);const both=iHold&&bHold&&dist(A,B)<7;
   if(both){if(!o.both){o.both=true;sound('grab');nag('cb'+q.id,'Teď pomalu a spolu.',60)}p.x=(A.x+B.x)/2;p.z=(A.z+B.z)/2;o.ry=dampAng(o.ry,Math.atan2(-(B.z-A.z),B.x-A.x),10,dt)}
   else{if(o.both){o.both=false;S.store.set('o.'+q.id,{x:+p.x.toFixed(2),z:+p.z.toFixed(2)})}const r=S.store.get('o.'+q.id,null);if(r&&isFinite(r.x)&&isFinite(r.z)&&!iHold){p.x=damp(p.x,r.x,6,dt);p.z=damp(p.z,r.z,6,dt)}if(iHold){nag('c',here?'Druhý konec chytí '+NAMES[ot]+'.':'Na tohle jsou potřeba dva.',10);if(dist(A,p)>3)grab(false)}}
-  o.obj.position.set(p.x,damp(o.obj.position.y,(both?Math.max(A.y,B.y)+.75:height(p.x,p.z)+.3),10,dt),p.z);o.obj.rotation.y=o.ry;o.halo.visible=!both;o.halo.position.set(p.x,height(p.x,p.z)+.07,p.z);
+  o.obj.position.set(p.x,damp(o.obj.position.y,(both?Math.max(A.y,B.y)+.75:height(p.x,p.z)+.3),10,dt),p.z);o.obj.rotation.y=o.ry;o.halo.visible=o.sloup.visible=!both;o.r.visible=o.cil.visible=both;o.halo.position.set(p.x,height(p.x,p.z)+.07,p.z);o.sloup.position.set(p.x,height(p.x,p.z),p.z);
+  const st=both?3:iHold?2:dist(A,p)<4.5?1:0;if(st!==o.st){o.st=st;const W=VEC[q.obj],n=NAMES[ot];o.hint=[`Nejdřív dojděte k ${W[1]}. Vede tam šipka a svítí nad ${W[2]} světlo.`,`Teď ${W[3]} oba chyťte: tlačítko „Chytit ${W[0]}“ vpravo dole.`,here?`Držíš jeden konec. Teď čeká na to, až druhý chytí i ${n}.`.replace('Teď čeká na to, až','Počkej, až'):'Na tohle musíte být ve hře oba.',`Máte ji! Doneste ji spolu ${W[4]}, kde svítí světlo.`][st];S.hudDirty=true;if(st&&mine(q))qShow(true,8)}
+  if(!iHold&&here&&S.mode==='online'&&S.peer.grab&&dist(B,p)<4)nag('cp'+q.id,NAMES[ot]+' už drží jeden konec. Chyť ten druhý.',12);
   if(iHold)act={label:'Pustit',fn:()=>grab(false)};else if(dist(A,p)<2.8)act={label:{bed:'Chytit postel',cradle:'Chytit kolébku'}[q.obj]||'Chytit kládu',fn:()=>{grab(true,o);sound('grab')}};
   if(both&&Math.hypot(p.x-q.to[0],p.z-q.to[1])<2.6){grab(false);S.store.add(q.id+':0')}}
 
@@ -172,7 +175,7 @@ function rawTarget(){const A=me();let best=null,bd=1e9;const c=(x,z,o)=>{const d
     else if(q.type==='calm')c(...q.at,{stop:1.6,min:2.4});
     else if(q.type==='fetch'){const m=animals.tom;if(m.mode==='follow')c(m.x,m.z,{stop:2,min:4})}
     else if(q.type==='sleep')c(...ROOM.bed,{stop:.9,min:1.4,in:true});
-    else if(q.type==='find'){if(dist(A,o.h)>13)c(o.h.x+4,o.h.z+3,{stop:2,min:8})}
+    else if(q.type==='find'){if(o.ft>40)c(o.h.x,o.h.z,{stop:1.2,min:1.5});else if(dist(A,o.h)>13)c(o.h.x+4,o.h.z+3,{stop:2,min:8})}
     else if(q.type==='photo'){if(partnerHere())c(body[other()].x,body[other()].z,{stop:1.5})}
     else if(q.type==='plates'){const i=partnerHere()&&dist(body[other()],o.pl[S.me==='z'?0:1])<.95?1:0,p=o.pl[S.me==='z'?i:1-i];c(p.x,p.z,{stop:.3,min:1.2})}
     else if(q.pos)c(...q.pos,{stop:.9})}
@@ -199,7 +202,7 @@ function startNight(){S.night={t:0};const n=$('#night');n.classList.add('on');$(
 
 /* ---------- Pes Tom a zvířátka ---------- */
 let tomT=0,wasStorm=false;
-function throwBall(){const A=me();animals.throwBall(A.x,A.z,A.ry);ch[S.me].play('wave',time);sound('jump')}
+function throwBall(){const A=me();animals.throwBall(A.x,A.z,A.ry);ch[S.me].play('wave',time);sound('jump');setTimeout(()=>sound('bark'),350)}
 function npcTick(dt){if((tomT-=dt)>0)return;tomT=.4;const m=animals.tom,open=[...objs.values()].map(o=>o.q),q=open.find(q=>['lead','fetch','calm'].includes(q.type)&&mine(q))||open.find(q=>q.rings),A=me();
   if(S.film)return;
   if(q){if(q.type==='lead'){if(m.mode!=='lead'||m.arg?.to!==q.to){animals.callTom('lead',{to:q.to});sound('bark')}}else if(q.type==='calm'){if(m.mode!=='scared')animals.callTom('scared',{at:q.at})}else if(q.rings){if(m.mode!=='rings')animals.callTom('rings',{to:[Z.wedding.x+1.6,Z.wedding.z-2.9],ry:-.9})}else if(!['follow','fetch'].includes(m.mode)){animals.callTom('follow');sound('bark')}m.vis=true;return}
@@ -267,10 +270,13 @@ function hugFx(A,B,e){const fx=()=>bursts.emit((A.x+B.x)/2,A.y+1.7,(A.z+B.z)/2,1
   if(e==='kiss'){setTimeout(()=>{if(hasShot('pusa'))ambShot('pusa');else sound('hug')},960);setTimeout(fx,1080)}else{sound('hug');fx()}}
 
 /* zvuky míst: lampa, ptáci ve stromech, jezero, potok a sova. Síla podle vzdálenosti */
-let nearT=0,owlT=0,owlIn=false;function nearTick(night,storm){if(time-nearT<.2)return;nearT=time;const A=me(),off=S.film||S.night||inside(A.z);const k=(d,a,b)=>clamp((b-d)/(b-a));
+const KRB=[ROOM.x+2.35,ROOM.z-ROOM.hz+.56];let nearT=0,barkT=0,owlT=0,owlIn=false;function nearTick(night,storm){if(time-nearT<.2)return;nearT=time;const A=me(),off=S.film||S.night;const k=(d,a,b)=>clamp((b-d)/(b-a));
+  if(!S.film&&inside(A.z)){setNear({krb:.45+.55*k(Math.hypot(A.x-KRB[0],A.z-KRB[1]),1,6.5)});return}
   if(off){setNear({});return}let l=99,t=99;for(const p of T.lamps)l=Math.min(l,Math.hypot(p.x-A.x,p.z-A.z));for(const p of T.trees)t=Math.min(t,Math.hypot(p[0]-A.x,p[1]-A.z));
-  setNear({lampa:storm?0:k(l,.9,4),ptaci:storm?0:k(t,1.8,6.5)*clamp((.8-T.cur.stars)/.35),jezero:k(lakeD(A.x,A.z)-14,0,11)*(storm?.5:1),potok:k(Math.abs(riverD(A.x,A.z))-2.5,0,9)*(storm?.6:1)});
-  const o=animals.by.sova,d=dist(o,A);if(d<6.5){if(!owlIn&&time>owlT){owlIn=true;owlT=time+14;const v=k(d,1.5,11);ambShot('sova',v);setTimeout(()=>ambShot('sova',v*.6,.94),2100)}}else if(d>9)owlIn=false}
+  setNear({lampa:storm?0:k(l,1.2,9),ptaci:storm?0:k(t,2.5,14)*clamp((.8-T.cur.stars)/.35),jezero:k(lakeD(A.x,A.z)-14,0,26)*(storm?.5:1),potok:k(Math.abs(riverD(A.x,A.z))-2.5,0,20)*(storm?.6:1)});
+  // Tom si občas štěkne radostí, když je poblíž
+  const tm=animals.tom;if(time>barkT){const first=!barkT;barkT=time+40+Math.random()*50;if(!first&&!sayNow&&tm.root.visible&&(tm.mode==='follow'||tm.mode==='lead')&&dist(tm,A)<9)sound('bark')}
+  const o=animals.by.sova,d=dist(o,A);if(d<14){if(!owlIn&&time>owlT){owlIn=true;owlT=time+14;const v=.35+.65*k(d,3,14);ambShot('sova',v);setTimeout(()=>ambShot('sova',v*.6,.94),2100)}}else if(d>19)owlIn=false}
 
 /* ---------- Pohyb ---------- */
 function step(p,dx,dz){const ox=p.x,oz=p.z;p.x+=dx;p.z+=dz;resolve(p);if(blocked(p.x,p.z)){const nx=p.x,nz=p.z;p.x=nx;p.z=oz;if(blocked(p.x,p.z)){p.x=ox;p.z=nz;if(blocked(p.x,p.z)){p.x=ox;p.z=oz}}}}
@@ -373,7 +379,7 @@ let qOpen=false,qWide=0,qUntil=0,qKey='',qN='';
 function qShow(on,secs=0){qOpen=on;qUntil=on&&secs?time+secs:0;const Q=$('#quests');Q.classList.toggle('open',on);Q.classList.add('wide');clearTimeout(qWide);qWide=on?-1:setTimeout(()=>{qWide=0;Q.classList.remove('wide')},300);$('#qrow').setAttribute('aria-expanded',on);$('#qmore').inert=!on}
 function hudUpdate(){S.hudDirty=false;const open=cur.quests.filter(q=>!isDone(q)&&isOpen(q)),q=open.find(mine),ot=open.filter(q=>!mine(q)),later=!q&&cur.quests.some(q=>!isDone(q)&&mine(q)),n=q?need(q):0,c=n>1?cnt(q)+'/'+n:'';
   $('#quests').className=(q?duo(q)?'both':q.who:'lock')+(qOpen?' open':'')+(qWide?' wide':'');put('#qname',q?q.title:'Máš hotovo');put('#qtitle',cur.title);
-  const solo=S.mode==='online'&&!S.peer.on;put('#qhint',q&&duo(q)&&solo?'Tohle zvládnete jen spolu, počká to na vás. Zatím můžeš hledat zlaté čtyřlístky, hrát si s Tomem nebo zařizovat domov.':q?q.hint:solo?'Svoje máš hotové a uložené. Teď je na řadě '+NAMES[other()]+', klidně až se připojí.':S.mode==='local'?'Teď je na řadě '+NAMES[other()]+'. Přepni se tlačítkem dole.':later?'Dál to půjde společně, až skončí i '+NAMES[other()]+'.':'Chvilku počkej.');
+  const solo=S.mode==='online'&&!S.peer.on;put('#qhint',q&&duo(q)&&solo?'Tohle zvládnete jen spolu, počká to na vás. Zatím můžeš hledat zlaté čtyřlístky, hrát si s Tomem nebo zařizovat domov.':q?(q.type==='carry'&&objs.get(q.id)?.hint||q.hint):solo?'Svoje máš hotové a uložené. Teď je na řadě '+NAMES[other()]+', klidně až se připojí.':S.mode==='local'?'Teď je na řadě '+NAMES[other()]+'. Přepni se tlačítkem dole.':later?'Dál to půjde společně, až skončí i '+NAMES[other()]+'.':'Chvilku počkej.');
   const e=put('#qcnt',c),k=cur.key+(q?q.id:'-');if(c!==qN&&k===qKey&&c){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}qN=c;
   if(k!==qKey&&!S.film&&!S.night){qKey=k;qShow(true,7)}
   const L=$('#qlist'),sig=ot.map(q=>q.id+cnt(q)).join();if(L._s!==sig){L._s=sig;L.replaceChildren(...ot.map(q=>{const li=el('li',q.who);li.append(el('i'),el('span','',NAMES[q.who]+': '+q.title),el('em','',need(q)>1?cnt(q)+'/'+need(q):''));return li}))}

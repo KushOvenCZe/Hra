@@ -167,7 +167,7 @@ export function makeSquirrel(){const root=new THREE.Group(),body=new THREE.Group
   P.tail=tail(1);P.tail.g.position.set(0,.42,-.26);body.add(P.tail.g);
   head.position.y=.98;body.add(head);const R={x:.485,y:.435,z:.45,fy:-.02};
   head.add(cast(new THREE.Mesh(new THREE.SphereGeometry(1,40,30).scale(R.x,R.y,R.z).translate(0,.3,0),fur)));
-  const f=faceMesh('v',R,.7);f.position.y=.3;P.mouth=mouthMesh(.05,.05,.024);P.mouth.position.set(0,.162,.424);P.mouth.rotation.x=.16;head.add(f,P.mouth);
+  const f=faceMesh('v',R,.7);f.position.y=.3;P.mouth=mouthMesh(.07,.066,.03);P.mouth.position.set(0,.162,.424);P.mouth.rotation.x=.16;head.add(f,P.mouth);
   P.ears=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(s*.29,.7,-.0);e.rotation.z=-s*.3;e.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.14,16,12).scale(.95,1.35,.6).translate(0,.1,0),fur)),new THREE.Mesh(new THREE.SphereGeometry(.09,12,10).scale(.9,1.35,.4).translate(0,.09,.055),cream));
     for(let i=0;i<5;i++)e.add(new THREE.Mesh(new THREE.ConeGeometry(.03,.2,6).translate(0,.1,0).rotateZ((i-2)*.22).translate((i-2)*.014,.23,0),fur));head.add(e);return e});
   // dlouhé vlnité vlasy: jeden objem s prameny, ofina a dva lokny vpředu

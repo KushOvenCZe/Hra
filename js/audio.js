@@ -50,12 +50,12 @@ export function clip(url,onend,onfail){if(!ac)return null;wake();let src=null,g=
 
 /* ---------- zvuky míst ---------- */
 // nahrávky ze zvuky/ (jen ty, které jsou v seznam.json); smyčky se načtou, až když k nim hráč poprvé dojde
-const LOOPS={lampa:.08,ptaci:.22,jezero:.13,potok:.13},SHOTS={sova:.26,pusa:.4};let places=new Set;const pl={},sb=new Map;
+const LOOPS={krb:.14,lampa:.12,ptaci:.22,jezero:.13,potok:.13},SHOTS={sova:.26,pusa:.4,tom:.3};let places=new Set;const pl={},sb=new Map;
 fetch('zvuky/seznam.json'+new URL(import.meta.url).search).then(r=>r.ok?r.json():[]).then(l=>{places=new Set(l)}).catch(()=>{});
 const load=k=>{let p=sb.get(k);if(!p){p=fetch('zvuky/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b));p.catch(()=>setTimeout(()=>sb.delete(k),20000));sb.set(k,p)}return p};
 export function setNear(o){if(!ac||ac.state!=='running')return;if(places.has('pusa')&&!sb.has('pusa'))load('pusa');for(const k in LOOPS){if(!places.has(k))continue;const v=sfxOn?o[k]||0:0,p=pl[k];
     if(v>.01&&!p){pl[k]={g:null,v,q:0};load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.connect(g).connect(bus);s.start(0,Math.random()*b.duration);Object.assign(pl[k],{s,g})}).catch(()=>{delete pl[k]});continue}
-    if(!p?.g)continue;p.g.gain.setTargetAtTime(v*v*LOOPS[k],ac.currentTime,.45);if(v>.01)p.q=0;else if((p.q+=.2)>12){p.s.stop();p.s.disconnect();p.g.disconnect();delete pl[k]}}}
+    if(!p?.g)continue;p.g.gain.setTargetAtTime(v**1.4*LOOPS[k],ac.currentTime,.45);if(v>.01)p.q=0;else if((p.q+=.2)>12){p.s.stop();p.s.disconnect();p.g.disconnect();delete pl[k]}}}
 export function ambShot(k,v=1,rate=1){if(!ac||!sfxOn||ac.state!=='running'||!places.has(k))return;load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=SHOTS[k]*v;s.buffer=b;s.playbackRate.value=rate;s.connect(g).connect(bus);s.onended=()=>g.disconnect();s.start()}).catch(()=>{})}
 export const hasShot=k=>places.has(k);
 export const placeInfo=()=>Object.fromEntries(Object.entries(pl).map(([k,p])=>[k,+(p.g?.gain.value||0).toFixed(3)]));
@@ -81,6 +81,7 @@ export function sound(n){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.
   if(n==='miss')tone(200,t,.12,{g:.05,type:'triangle',wet:0});
   if(n==='msg'){tone(mtof(81),t,.25,{g:.07});tone(mtof(86),t+.09,.35,{g:.07})}
   if(n==='giggle')for(let i=0;i<5;i++)tone((620+Math.random()*260),t+i*.11,.09,{g:.07,slide:900+Math.random()*200,wet:.3});
+  if(n==='bark'&&places.has('tom')){ambShot('tom',1,.97+Math.random()*.06);return}
   if(n==='bark')for(let i=0;i<2;i++){tone(330*R,t+i*.24,.13,{type:'sawtooth',g:.09,slide:170,wet:.15});tone(210,t+i*.24,.12,{type:'square',g:.04,slide:120,wet:0})}
   if(n==='hammer')for(let i=0;i<3;i++){tone(210,t+i*.2,.08,{type:'square',g:.07,slide:120,wet:.15});tone(1500,t+i*.2,.03,{g:.05,wet:.2})}
   if(n==='water')for(let i=0;i<9;i++)tone(700+Math.random()*900,t+i*.06,.07,{g:.03,slide:500+Math.random()*1200,wet:.3});
