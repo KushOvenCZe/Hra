@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {Oslava} from './oslava.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -73,7 +74,7 @@ function refresh(first){
   for(const q of cur.quests){const open=isOpen(q)&&!isDone(q);if(open&&!objs.has(q.id))objs.set(q.id,buildQuest(q));if(!open&&objs.has(q.id)){dispose(objs.get(q.id).g);objs.delete(q.id)}}
   const m=moodNow();setMusicMood(m==='cycle'?'day':m);setRain(m==='storm'?1:0);
   T.setBridge(doneId('k5c'));
-  const wed=c===5&&doneId('k6a')&&doneId('k6b')&&doneId('k6c')&&doneId('k6d');for(const r of['z','v'])ch[r].wedding(wed);ch.v.belly(c===7&&!doneId('k8f'));
+  const wed=c===5&&doneId('k6a')&&doneId('k6b')&&doneId('k6c')&&doneId('k6d');if(wed&&!S.wed&&!first&&!S.film){toast('Louka je připravená. Hosté už čekají',1);bursts.emit(Z.wedding.x,Z.wedding.h+3,Z.wedding.z-3,30,[0xff8fa8,0xffe39a,0xffffff],true,2.2);sound('chapter')}S.wed=wed;if(wed&&!doneId('k6g'))setMusicMood('svatba');for(const r of['z','v'])ch[r].wedding(wed);ch.v.belly(c===7&&!doneId('k8f'));
   T.petalA=c===5?1:c===1||c===LAST?.3:0;
   const frac=(cnt(QALL.k3b)+cnt(QALL.k3c)+cnt(QALL.k3d)+cnt(QALL.k3e))/22;let st=c>2||doneId('k3f')?5:Math.floor(frac*4+.001);if(c===6&&!doneId('k7e'))st=3+Math.floor(cnt(QALL.k7e)/4.01);
   if(T.setHome(st,S.store.get('roof',0)|0)&&!first){toast('Domeček roste');bursts.emit(Z.home.x,3.5,Z.home.z,24,[0xffe39a,0xc4f2cd],false,2.2);sound('light')}
@@ -83,9 +84,9 @@ function refresh(first){
   // hosté na svatbě a na pikniku
   let seats=null;if(c===5){seats={};for(const q of[QALL.k6a,QALL.k6b])q.animals.forEach((k,i)=>{if(S.store.has(q.id+':'+i))seats[k]=SEATS[k]});if(Object.keys(seats).length)seats.zabka=SEATS.zabka;else seats=null}
   if(c===8&&doneId('k9d')&&!doneId('k9y'))seats=picnic(-9,-39);
-  if(!S.film)animals.seat(seats,first);S.seats=seats;S.party=(c===5&&doneId('k6e'))||(c===8&&!!seats);
+  if(!S.film)animals.seat(seats,first);S.seats=seats;S.party=(c===5&&doneId('k6e')&&!(S.sv&&S.sv.ph<2))||(c===8&&!!seats);
   syncDecor();buildGold();S.hudDirty=true}
-function finishQuests(quiet){for(const q of cur.quests){if(!isDone(q)||lastDone.has(q.id))continue;lastDone.add(q.id);if(quiet)continue;toast(q.done||q.title+' ✓',duo(q)?1:0);sound('done');if(duo(q))for(const r of['z','v'])if(r===S.me||partnerHere())bursts.emit(body[r].x,body[r].y+1.6,body[r].z,9,[0xff8fa8,0x8fe3a4,0xffe39a],true);
+function finishQuests(quiet){for(const q of cur.quests){if(!isDone(q)||lastDone.has(q.id))continue;lastDone.add(q.id);if(quiet)continue;if(q.rings)S.sv={ph:1,t:0};if(q.id==='k6f'){oslava.salute();oslava.rain(9);ambShot('potlesk',.9);sound('zvony')}toast(q.done||q.title+' ✓',duo(q)?1:0);sound('done');if(duo(q))for(const r of['z','v'])if(r===S.me||partnerHere())bursts.emit(body[r].x,body[r].y+1.6,body[r].z,9,[0xff8fa8,0x8fe3a4,0xffe39a],true);
   (q.say||[]).forEach(([r,t],i)=>S.sayQ.push({id:q.id+'-'+(i+1),r,t}));if(q.type==='sleep'||q.baby)S.sayWait=time+1.2}}
 function celebrateMemory(){toast('Nová vzpomínka v kronice',1);sound('chapter');const s=boyStage();if(s!==S.stage&&S.stage!=null)setTimeout(()=>toast('Chlapeček zase kousek povyrostl'),2600);S.stage=s}
 const boyStage=()=>{const m=S.store?.mem||0;return m<2?0:m<6?1:m<14?2:3};
@@ -144,12 +145,15 @@ function updateQuests(dt){
     else if(q.type==='lead'){const t={x:q.to[0],z:q.to[1]},m=animals.tom;if(mine(q)&&dist(A,t)<5&&dist(m,t)<2.2){if(q.solo||(here&&dist(B,t)<6)){S.store.add(q.id+':0');sound('bark')}else nag('le'+q.id,missing(),12)}}
     else if(q.type==='calm'){const t={x:q.at[0],z:q.at[1]},i=S.me==='z'?0:1;if(dist(A,t)<2.6){if(!S.store.has(q.id+':'+i))act={label:'Pohladit Toma',fn:()=>{S.store.add(q.id+':'+i);animals.tom.pet=2;bursts.emit(t.x,ground(t.x,t.z)+1.1,t.z,8,[0xff8fa8],true);sound('hug')}};else if(!S.store.has(q.id+':'+(1-i)))nag('ca',missing(),10)}}
     else if(q.type==='photo'){if(here&&dist(A,B)<3.6)act={label:'Vyfotit se',fn:()=>takePhoto()};else nag('ph',missing(),16)}
-    else if(q.type==='dance'){const near=dist(A,{x:q.pos[0],z:q.pos[1]})<q.r;if(bothIn(...q.pos,q.r)){beatOn=true;S.dance=q;const f=(time%BP)/BP,n=Math.floor(time/BP),b=$('#beat');b.firstElementChild.style.transform=`scale(${(2.1-1.1*f).toFixed(3)})`;b.lastElementChild.textContent=dc(q,S.me)+' / '+q.n;if(n!==beatN){beatN=n;sound('step');b.classList.remove('hit')}}else if(near)nag('d'+q.id,missing(),12)}
+    else if(q.type==='dance'){const near=dist(A,{x:q.pos[0],z:q.pos[1]})<q.r;if(bothIn(...q.pos,q.r)){beatOn=true;S.dance=q;beatDraw(q)}else if(near)nag('d'+q.id,missing(),12)}
   }
   const b=$('#beat');if(b.hidden===beatOn)b.hidden=!beatOn;if(!beatOn)S.dance=null}
-const BP=1.15,dc=(q,r)=>S.store.count(q.id+':'+r);
+const BP=1.3,OKNO=.27,dc=(q,r)=>S.store.count(q.id+':'+r);
+// srdce se plní; plné a zlaté = klepnout. Zlaté svítí přesně po dobu, kdy se klepnutí počítá
+function beatDraw(q){const f=(time%BP)/BP,n=Math.round(time/BP),b=$('#beat'),open=(f>1-OKNO||f<OKNO)&&n!==beatHit,k=f<OKNO?1:f<OKNO+.1?1-(f-OKNO)*7:.3+.7*clamp((f-OKNO-.1)/(1-2*OKNO-.1));$('#bf').style.transform=`scale(${k.toFixed(3)})`;b.classList.toggle('ted',open);
+  const nb=Math.floor(time/BP);if(nb!==beatN){beatN=nb;sound('step')}if(f>.45&&f<.6)b.classList.remove('hit','vedle');const d=dc(q,S.me);put('#bcnt',Math.min(d,q.n)+' / '+q.n);put('#btip',d<3?'Klepni, když je srdce plné':d<q.n?'Krásně ti to jde':'Tancujte dál, ať to stihne i '+NAMES[other()])}
 function beatTap(){const q=S.dance;if(!q)return;const f=(time%BP)/BP,err=Math.min(f,1-f),n=Math.round(time/BP),b=$('#beat');if(n===beatHit)return;
-  if(err<.24){beatHit=n;b.classList.add('hit');const k=dc(q,S.me);if(k<q.n)S.store.add(q.id+':'+S.me+k);else nag('dd','Ještě pár kroků pro druhého.',5);if(S.mode==='local'){const o=other(),j=dc(q,o);if(j<q.n)S.store.add(q.id+':'+o+j);ch[o].play('dance',time)}if(ch[S.me].emote!=='dance')emote('dance');else ch[S.me].emoteAt=Math.max(ch[S.me].emoteAt,time-1.2);bursts.emit(me().x,me().y+1.8,me().z,3,[0xff8fa8,0xffe39a],true)}else sound('miss')}
+  if(err<OKNO+.02){beatHit=n;b.classList.remove('vedle');b.classList.add('hit');const k=dc(q,S.me);if(k<q.n)S.store.add(q.id+':'+S.me+k);else nag('dd','Ještě pár kroků pro druhého.',5);if(S.mode==='local'){const o=other(),j=dc(q,o);if(j<q.n)S.store.add(q.id+':'+o+j);ch[o].play('dance',time)}if(ch[S.me].emote!=='dance')emote('dance');else ch[S.me].emoteAt=Math.max(ch[S.me].emoteAt,time-1.2);bursts.emit(me().x,me().y+1.8,me().z,3,[0xff8fa8,0xffe39a],true)}else{b.classList.add('vedle');sound('ui')}}
 const VEC={bed:['postel','posteli','ní','ji','ke dveřím domečku'],cradle:['kolébku','kolébce','ní','ji','ke dveřím domečku'],log:['kládu','kládě','ní','ji','ke stržené části mostu']};
 function updateCarry(o,q,A,B,here,ot,dt){const p=o.p,iHold=carrying===o,bHold=here&&(S.mode==='local'?iHold:S.peer.grab);const both=iHold&&bHold&&dist(A,B)<7;
   if(both){if(!o.both){o.both=true;sound('grab');nag('cb'+q.id,'Teď pomalu a spolu.',60)}p.x=(A.x+B.x)/2;p.z=(A.z+B.z)/2;o.ry=dampAng(o.ry,Math.atan2(-(B.z-A.z),B.x-A.x),10,dt)}
@@ -250,16 +254,28 @@ const HAIL={z:{wave:['Ahoj, Veveruško.'],hug:['Pojď sem ke mně.'],heart:['Má
   v:{wave:['Ahoj, Zajíčku.'],hug:['Pojď, obejmu tě.'],heart:['Mám tě ráda.','Miluju tě.'],kiss:['Ta byla hezká.'],dance:['Tak pojď, zatancujem si.'],sit:['Sedni si ke mně.'],bye:['Zatím ahoj. Brzy se uvidíme.']}};
 let hailT={z:-99,v:-99};
 function hail(r,e,n=0,late){if(e==='kiss'&&!late){setTimeout(()=>hail(r,e,n,true),1650);return}const l=HAIL[r][e];if(!l||S.dance||S.film||S.night||sayNow||S.sayQ?.length||time-hailT[r]<5||(['dance','sit','hug','kiss'].includes(e)&&!partnerHere()))return;hailT[r]=time;const k=n%l.length,x=l[k],id='g-'+r+'-'+e+(k?k+1:'');bub[r]={x,t:time+3.4+x.length*.06,h:1};if(hasClip(id)&&say1(id,x,r,()=>duck(false)))duck(true)}
+/* svatba: po slibu polibek, pak sláva; v noci po svatbě ohňostroj */
+const oslava=new Oslava(scene);let ohnT=0,ohnN=0;
+function svatbaTick(dt){const s=S.sv,A=me(),B=body[other()];if(s){s.t+=dt;
+    if(s.ph===1){if(!S.cine&&s.t<.2)S.cine={t:0,d:60};if(s.t>1&&((!sayNow&&!S.sayQ.length)||s.t>26||S.store.get('o.pusa',0))){if(!S.store.get('o.pusa',0))S.store.set('o.pusa',1);s.ph=2;s.t=0;s.n=0;if(partnerHere()&&dist(A,B)<4&&!carrying&&!S.film){go=null;for(const r of['z','v'])ch[r].play('kiss',time);hugFx(A,B,'kiss')}}}
+    else if(s.ph===2){if(!s.n&&s.t>1.05){s.n=1;S.party=true;oslava.salute();oslava.release();oslava.rain(16);ambShot('potlesk');sound('zvony');toast('Ať žijí novomanželé!',1);bursts.emit((A.x+B.x)/2,A.y+1.8,(A.z+B.z)/2,40,[0xff8fa8,0xffb3c4,0x8fe3a4,0xffe39a],true,2.6);for(const r of['z','v'])setTimeout(()=>{if(!ch[r].emote||ch[r].emote==='kiss')ch[r].play('cheer',time)},1700);if(S.cine)S.cine.d=S.cine.t+7}
+      for(const[k,t]of[[1,4],[2,7.5],[3,11]])if(s.n===k&&s.t>t){s.n++;oslava.salute();if(k===2)ambShot('potlesk',.7)}if(s.t>16)S.sv=null}}
+  if(S.cine){S.cine.t+=dt;const[ix,iy]=readMove();if(S.cine.t>S.cine.d||S.film||S.night||(S.cine.t>.8&&(Math.hypot(ix,iy)>.08||input.dragging||go)))S.cine=null}
+  const cn=!!S.cine;if(cn!==S.cn){S.cn=cn;$('#hud').classList.toggle('obrad',cn)}
+  // noc po svatbě
+  if(S.wed&&doneId('k6g')&&!doneId('k6x')&&!S.film&&!S.night&&ohnN<60){if(!ohnN&&ohnT<=0){toast('Podívejte na oblohu',1);ohnT=1.6;ohnN=1}if((ohnT-=dt)<0){ohnT=.7+Math.random()*1.3;ohnN++;if(!inside(A.z)){const a=input.yaw+Math.PI+(Math.random()-.5)*1.1,d=24+Math.random()*12;oslava.yaw=input.yaw;oslava.rocket(A.x+Math.sin(a)*d,13+Math.random()*6,A.z+Math.cos(a)*d,.9+Math.random()*.4);sound('ohnostroj')}}}
+  oslava.update(time,dt,{show:S.wed&&!inside(A.z),party:S.party?(doneId('k6f')||S.dance?2:1):0,at:{x:(A.x+B.x)/2,y:A.y,z:(A.z+B.z)/2}})}
 /* kdo spolu mluví, otočí se k sobě; hráč má ale vždycky přednost */
 function faceTick(dt){if(S.film||S.night||carrying)return;const A=me(),B=body[other()],pair=partnerHere()&&inside(A.z)===inside(B.z),e=ch[S.me].emote,he=ch[other()].emote,tom=animals.tom;
   // po síti se postavy nesmí překrývat: každý ustoupí o kousek
   if(S.mode==='online'&&pair&&A.sp<.6&&!NEAR[e]&&!NEAR[he]&&e!=='lie'&&he!=='lie'){const q=dist(A,B);if(q<.8){const a=q>.05?Math.atan2(A.x-B.x,A.z-B.z):S.me==='z'?1.57:-1.57,s=Math.min(.8-q,dt*.8);step(A,Math.sin(a)*s,Math.cos(a)*s);netDirty=true}}
-  const talk=!!sayNow||bub.z&&time<bub.z.t-1||bub.v&&time<bub.v.t-1,kiss=NEAR[e]||NEAR[he];if(!talk&&!kiss)return;
+  const talk=!!sayNow||bub.z&&time<bub.z.t-1||bub.v&&time<bub.v.t-1,kiss=NEAR[e]||NEAR[he];if(!talk&&!kiss&&!S.dance)return;
   const toTom=sayNow&&/\bTome\b/.test(sayNow.t)&&tom.root.visible&&tom.mode!=='off',d=dist(A,B);
   const turn=(p,r,o,sp)=>{if(p.sp>.45||ch[r].emote==='lie'||p.air>0)return;const w=Math.atan2(o.x-p.x,o.z-p.z),q=p.ry;p.ry=dampAng(p.ry,w,sp,dt);if(r===S.me&&Math.abs(angDiff(q,p.ry))>.004)netDirty=true};
   const aim=r=>toTom&&sayNow.r===r?tom:pair&&d<16&&d>.05?body[r===S.me?other():S.me]:null;
   if(!go&&!plateOn()){const o=aim(S.me);if(o)turn(A,S.me,o,kiss?12:6)}
   if(S.mode==='local'&&!B.p){const o=aim(other());if(o)turn(B,other(),o,kiss?12:6)}
+  if(S.dance&&pair&&d<4.5&&d>.1&&!go&&A.sp<1.6&&(e==='dance'||he==='dance')){const q=S.dance.pos,ang=(p,r,o)=>{const ry=Math.atan2(o.x-p.x,o.z-p.z);p.ry=dampAng(p.ry,ry,7,dt)},mv=(p,o,s)=>{const x=(o.x-p.x)/d,z=(o.z-p.z)/d,c=clamp(d-1.25,-.5,1)*1.5,cx=q[0]-(A.x+B.x)/2,cz=q[1]-(A.z+B.z)/2;step(p,(x*c-z*.62+cx*.25)*dt*s,(z*c+x*.62+cz*.25)*dt*s)};ang(A,S.me,B);mv(A,B,1);if(S.mode==='local'){ang(B,other(),A);mv(B,A,1);B.p=null}else netDirty=true;return}
   if(NEAR[e]&&pair&&d>.97&&d<1.8){const s=Math.min(d-.95,dt*(S.mode==='local'?.9:.5));step(A,(B.x-A.x)/d*s,(B.z-A.z)/d*s)}
   // při rozhovoru v příběhu k sobě i dojdou, pokud hráč zrovna nic nedělá
   if(sayNow&&sayNow.id&&!toTom&&pair&&!sayNow.met&&time-sayNow.from>.25){sayNow.met=true;if(d>2.4&&d<11&&!go&&(!e||e==='wave')&&A.sp<.4&&!input.dragging&&!plateOn()){if(goTo(B.x,B.z,{stop:S.mode==='local'?1.6:d/2+.8,mark:false})&&go)go.meet=true}}
@@ -342,6 +358,7 @@ function camera(dt){const w=innerWidth,h=innerHeight,port=w<h;cam.clearViewOffse
   if(S.mode==='menu'){const a=.18*Math.sin(time*.12)+.05;ct.set(0,1.75,4.4);const r=port?6.9:6.3;cp.set(Math.sin(a)*r,2.25,4.8+Math.cos(a)*r);cam.position.copy(cp);cam.lookAt(ct);if(!port)cam.setViewOffset(w,h,-w*.2,0,w,h);else cam.setViewOffset(w,h,0,-h*.055,w,h);return}
   if(S.film){const f=S.film,V=VIEWS[f.view],k=.5-.5*Math.cos(Math.min(1,(time-f.t0)/26)*Math.PI);cp.set(lerp(V[0][0],V[1][0],k),lerp(V[0][1],V[1][1],k),lerp(V[0][2],V[1][2],k));cp.y=Math.max(cp.y,height(cp.x,cp.z)+1.4);ct.set(...V[2]);if(port){v3.copy(cp).sub(ct).multiplyScalar(1.12);cp.copy(ct).add(v3)}cam.position.copy(cp);cam.lookAt(ct);if(!port&&h<=470)cam.setViewOffset(w,h,-w*.23,0,w,h);else cam.setViewOffset(w,h,0,h*(port?.17:.13),w,h);camSnap=true;return}
   if(inside(me().z)){const A=me(),d=port?8.6:7.4,p=clamp(input.pitch+.38,.38,1.0);v3.set(clamp(A.x-ROOM.x,-1.6,1.6)+ROOM.x,.95,clamp(A.z-ROOM.z,-1.1,1.1)+ROOM.z);if(camSnap)ct.copy(v3);else ct.lerp(v3,1-Math.exp(-dt*6));cp.set(ct.x+Math.sin(input.yaw)*Math.cos(p)*d,ct.y+Math.sin(p)*d,ct.z+Math.cos(input.yaw)*Math.cos(p)*d);if(camSnap)cam.position.copy(cp);else cam.position.lerp(cp,1-Math.exp(-dt*14));camSnap=false;cam.lookAt(ct);T.roomCam(input.yaw);return}
+  if(S.cine){const A=me(),B=partnerHere()?body[other()]:A,t=S.cine.t,a=.42*Math.sin(t*.19),r=(port?8:5.6)-1.6*clamp(t/12)+2.4*(S.sv?.ph===2?clamp((S.sv.t-1)/4):0);v3.set((A.x+B.x)/2,(A.y+B.y)/2+1.5,(A.z+B.z)/2);ct.lerp(v3,1-Math.exp(-dt*3));cp.set(ct.x+Math.sin(a)*r,ct.y+.75+.12*r*clamp(t/10),ct.z+Math.cos(a)*r);cam.position.lerp(cp,1-Math.exp(-dt*2.2));cam.lookAt(ct);input.yaw=a;return}
   const A=me(),d=input.dist*(port?1.14:1),p=input.pitch;v3.set(A.x,A.y-A.air*.45+1.45,A.z);
   // kamera se u domečku stáčí tak, aby nevlezla do kmene
   {const hx=Z.home.x-A.x,hz=Z.home.z-4.6-A.z,D=Math.hypot(hx,hz),HR=4.9;if(D<HR+d*Math.cos(p)){const a=angDiff(Math.atan2(hx,hz),input.yaw),lim=Math.asin(Math.min(1,HR/D));if(Math.abs(a)<lim)input.yaw+=(a<0?-1:1)*Math.min(lim-Math.abs(a),camSnap?9:dt*3.2)}}if(carrying?.both){const B=body[other()];v3.x=(A.x+B.x)/2;v3.z=(A.z+B.z)/2}
@@ -501,7 +518,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
 // kdo zrovna mluví, tomu se hýbou ústa: podle nahrávky, bez hlasu po dobu, za kterou by se věta řekla, a krátce i u zprávy
 function talking(r){const m=mouth(r);if(m)return m;if(S.film)return 0;if(sayNow&&sayNow.r===r&&!sayNow.hold&&time-sayNow.from<sayNow.len)return sylab(time);const b=bub[r];return b&&b.x&&time<b.t-3.4?sylab(time)*.8:0}
 function tick(dt){time+=dt;
-  if(S.playing){moveMe(dt);if(S.mode==='local')moveFollower(dt);else movePeer(dt);wantTick(dt);faceTick(dt);updateQuests(dt);extraActions();homeTick(dt);npcTick(dt);sayTick(dt);tipTick();if(tapRing.visible){tapRing.userData.t-=dt*1.6;tapRing.scale.setScalar(1.3-tapRing.userData.t*.4);if(tapRing.userData.t<0&&!go)tapRing.visible=false}
+  if(S.playing){moveMe(dt);if(S.mode==='local')moveFollower(dt);else movePeer(dt);wantTick(dt);faceTick(dt);svatbaTick(dt);updateQuests(dt);extraActions();homeTick(dt);npcTick(dt);sayTick(dt);tipTick();if(tapRing.visible){tapRing.userData.t-=dt*1.6;tapRing.scale.setScalar(1.3-tapRing.userData.t*.4);if(tapRing.userData.t<0&&!go)tapRing.visible=false}
     if(input.act){input.act=false;if(S.dance)beatTap();else if(act&&!S.film&&!S.night&&!S.fade)act.fn()}
     netTick();const b=$('#bAct');const l=act&&!S.dance&&!S.night?act.label:'';if(b._l!==l){b._l=l;b.hidden=!l;if(l){b.textContent=l;b.classList.toggle('soft',!!act.soft)}}
     if(qUntil&&time>qUntil)qShow(false);if((hudT-=dt)<0||S.hudDirty){hudT=.4;hudUpdate()}}

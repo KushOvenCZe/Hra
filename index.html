@@ -11,11 +11,11 @@
 <link rel="manifest" href="manifest.json">
 <script>
 // Čistá adresa stačí: když je na serveru novější verze, stránka si ji před hraním sama načte
-(()=>{const V=9,u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');try{history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}}
+(()=>{const V=10,u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');try{history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}}
 fetch('verze.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=>{if(!(v>V)||window.hraje)return;let s=null;try{s=sessionStorage}catch{}if(!s||s.getItem('nz.verze')===String(v))return;s.setItem('nz.verze',v);return fetch(location.pathname,{cache:'reload'}).then(()=>{if(!window.hraje)location.reload()})}).catch(()=>{})})();
 </script>
-<link rel="stylesheet" href="style.css?v=9">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=9","./js/characters.js":"./js/characters.js?v=9","./js/critters.js":"./js/critters.js?v=9","./js/game.js":"./js/game.js?v=9","./js/input.js":"./js/input.js?v=9","./js/nav.js":"./js/nav.js?v=9","./js/net.js":"./js/net.js?v=9","./js/props.js":"./js/props.js?v=9","./js/room.js":"./js/room.js?v=9","./js/store.js":"./js/store.js?v=9","./js/story.js":"./js/story.js?v=9","./js/terrain.js":"./js/terrain.js?v=9","./js/util.js":"./js/util.js?v=9","./js/voice.js":"./js/voice.js?v=9","./js/world.js":"./js/world.js?v=9"}}</script>
+<link rel="stylesheet" href="style.css?v=10">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=10","./js/characters.js":"./js/characters.js?v=10","./js/critters.js":"./js/critters.js?v=10","./js/game.js":"./js/game.js?v=10","./js/input.js":"./js/input.js?v=10","./js/nav.js":"./js/nav.js?v=10","./js/net.js":"./js/net.js?v=10","./js/props.js":"./js/props.js?v=10","./js/room.js":"./js/room.js?v=10","./js/store.js":"./js/store.js?v=10","./js/story.js":"./js/story.js?v=10","./js/terrain.js":"./js/terrain.js?v=10","./js/util.js":"./js/util.js?v=10","./js/voice.js":"./js/voice.js?v=10","./js/world.js":"./js/world.js?v=10"}}</script>
 </head>
 <body class="in-menu loading">
 <canvas id="stage" aria-label="Kouzelný les"></canvas>
@@ -48,7 +48,7 @@ fetch('verze.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=
     <button id="bJump" aria-label="Skočit"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
     <button id="bAct" hidden></button>
   </div>
-  <button id="beat" hidden><i></i><b>Krok</b><span></span></button>
+  <button id="beat" hidden aria-label="Taneční krok"><svg viewBox="0 0 120 106" aria-hidden="true"><path class="obrys" d="M60 98C22 70 10 52 10 33 10 17 22 8 35 8c10 0 19 6 25 16C66 14 75 8 85 8c13 0 25 9 25 25 0 19-12 37-50 65z"/><path id="bf" d="M60 98C22 70 10 52 10 33 10 17 22 8 35 8c10 0 19 6 25 16C66 14 75 8 85 8c13 0 25 9 25 25 0 19-12 37-50 65z"/></svg><b>Teď</b><span id="bcnt"></span><em id="btip"></em></button>
 </div>
 <div id="tip" hidden><p></p><button>Rozumím</button></div>
 <div id="say" hidden><b></b><p></p></div>
@@ -91,6 +91,6 @@ fetch('verze.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=
 <dialog id="dSet"><header><h2>Nastavení</h2><button data-close>Zavřít</button></header><div id="settings"></div></dialog>
 <dialog id="dDecor"><header><h2>Zařídit domov</h2><button data-close>Zavřít</button></header><p>Vybraná věc se postaví před tebe. Pak ji můžeš zase sebrat a dát jinam.</p><div id="decor"></div><h3>Barva střechy</h3><div id="roofs"></div></dialog>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
-<script type="module" src="js/game.js?v=9"></script>
+<script type="module" src="js/game.js?v=10"></script>
 </body>
 </html>

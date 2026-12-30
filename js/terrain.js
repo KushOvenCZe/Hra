@@ -39,7 +39,7 @@ export function blocked(x,z){
   return height(x,z)<WATER+.4;
 }
 export const addCol=(x,z,r)=>{const c={x,z,r};world.cols.push(c);return c};
-export function resolve(p,r=.4){for(const c of world.cols){const dx=p.x-c.x,dz=p.z-c.z,m=c.r+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const d=Math.sqrt(d2);p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}}
+export function resolve(p,r=.4){for(const c of world.cols){if(c.r<=0)continue;const dx=p.x-c.x,dz=p.z-c.z,m=c.r+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const d=Math.sqrt(d2);p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}}
 export const isFree=(x,z,m=1)=>!blocked(x,z)&&height(x,z)>-.2&&Math.hypot(x,z)<R-3&&!world.cols.some(c=>!c.soft&&Math.hypot(c.x-x,c.z-z)<c.r+m);
 // Opakovatelně náhodné body – oba hráči vidí předměty na stejných místech
 export function scatter(seed,cx,cz,r0,r1,n,gap=4,both){const q=rng(seed),out=[],sd=Math.sign(riverD(cx,cz));let t=0;
