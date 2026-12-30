@@ -14,13 +14,13 @@ import {CHAPTERS,NAMES,ACC,LAST,DEDIC,GOLD,wish,need} from './story.js';
 import {Store} from './store.js';
 import {Net,cleanCode} from './net.js';
 import {input,initInput,readMove} from './input.js';
-import {initAudio,sound,setSound,setMusicMood,setRain,duck,setAmb,bellNote} from './audio.js';
+import {initAudio,sound,setSound,setMusic,playMusic,setMusicMood,setRain,duck,setAmb,bellNote} from './audio.js';
 import {voice,speak as say1,stop as hush,unlock,mouth,sylab} from './voice.js';
 import {itemMesh,ring,beam,glow,spotProp,bell,BELLC,bedProp,log,Bursts,COL} from './props.js';
 
 const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('nerozlucni3d.'+k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem('nerozlucni3d.'+k,JSON.stringify(v));return true}catch{return false}}};
-const opt=Object.assign({sound:true,voice:true,q:'auto',cam:1},LS.get('opt2',{}));const saveOpt=()=>LS.set('opt2',opt);
+const opt=Object.assign({sound:true,voice:true,q:'auto',cam:1},LS.get('opt2',{}));if(opt.music===undefined)opt.music=opt.sound;const saveOpt=()=>LS.set('opt2',opt);
 const OTHER={z:'v',v:'z'};
 const wait=()=>new Promise(r=>setTimeout(r,30));
 
@@ -356,7 +356,7 @@ function labels(){const show=S.playing&&!S.film&&!S.night;for(const r of['z','v'
 /* film */
 function playFilm(i,late){const c=CHAPTERS[i];const start=()=>{if(!S.playing)return;if(late&&(S.sayQ.length||sayNow||S.night)&&(S.filmW=(S.filmW||0)+1)<60){setTimeout(start,500);return}S.filmW=0;S.film={i,p:0,view:c.view,t0:time,pages:[...c.text]};if(i===LAST)S.film.pages.push(...DEDIC);
     if(i===5)animals.seat(SEATS,true);if(i===LAST)animals.seat(picnic(0,4.5),true);
-    $('#hud').hidden=true;$('#say').hidden=true;$('#toasts').replaceChildren();$('#film').hidden=false;$('#film').className=c.who;input.enabled=false;input.reset();grab(false);duck(true);sound('chapter');S.snapMood=true;showPage();$('#fnext').focus({preventScroll:true})};late?setTimeout(start,2600):start()}
+    $('#hud').hidden=true;$('#say').hidden=true;$('#toasts').replaceChildren();$('#film').hidden=false;$('#film').className=c.who;input.enabled=false;input.reset();grab(false);duck(opt.voice);sound('chapter');S.snapMood=true;showPage();$('#fnext').focus({preventScroll:true})};late?setTimeout(start,2600):start()}
 const DP=CHAPTERS[LAST].text.length;
 function showPage(){const f=S.film,c=CHAPTERS[f.i],ded=f.i===LAST&&f.p>=DP;$('#fwho').textContent=ded?(f.p===DP?'Věnování':''):'Vypráví '+NAMES[c.who];$('#ftitle').textContent=c.title;$('#ftext').textContent=f.pages[f.p];$('#fnext').textContent=f.p<f.pages.length-1?'Dál':f.i===LAST?'Psát dál':'Začít kapitolu';$('#fvoice').textContent=opt.voice?'Vypnout hlas':'Zapnout hlas';
   if(!ded)say1(c.id+'-'+(f.p+1),f.pages[f.p],c.who);else if(f.p===DP)say1('venovani',f.pages[f.p],'z');else hush()}
@@ -382,11 +382,17 @@ function openBook(){const B=$('#book');B.replaceChildren();const c=chapterNow();
 function openDecor(){const D=$('#decor'),n=S.store.count('g:');D.replaceChildren();for(const k in DECOR){const d=DECOR[k],lk=d[2]&&n<d[2],b=el('button');b.append(el('span','',lk?'🔒':d[1]),lk?d[2]+' zlatých čtyřlístků':d[0]);b.disabled=!!lk;b.onclick=()=>placeDecor(k);D.append(b)}const R=$('#roofs');R.replaceChildren();['Cihlová','Lesní','Fialková','Medová'].forEach((n,i)=>{const b=el('button',(S.store.get('roof',0)|0)===i?'sel':'');b.style.background='#'+ROOFS[i].toString(16).padStart(6,'0');b.setAttribute('aria-label',n+' střecha');b.onclick=()=>{S.store.set('roof',i);refresh();openDecor()};R.append(b)});if(!$('#dDecor').open)$('#dDecor').showModal()}
 const inviteUrl=()=>{const u=new URL(location.href);u.search='';u.hash='svet='+S.code+'&za='+other();return u.href};
 async function share(){const u=inviteUrl();try{if(navigator.share&&touch){await navigator.share({title:'Nerozluční',text:'Čekám na tebe v našem lese. 🍀',url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);toast('Odkaz je zkopírovaný.')}catch{prompt('Zkopíruj si odkaz:',u)}}
+/* celá obrazovka */
+const D=document,canFull=()=>!!(D.fullscreenEnabled||D.webkitFullscreenEnabled),isFull=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+async function toggleFull(){const r=D.documentElement;opt.full=!isFull();saveOpt();try{if(isFull())await(D.exitFullscreen||D.webkitExitFullscreen).call(D);else await(r.requestFullscreen||r.webkitRequestFullscreen).call(r,{navigationUI:'hide'})}catch{toast('Tenhle prohlížeč celou obrazovku nepovolil.')}}
+function fullUI(){const f=isFull();for(const b of D.querySelectorAll('[data-full]')){b.hidden=!canFull();b.classList.toggle('on',f);b.setAttribute('aria-label',f?'Ukončit celou obrazovku':'Na celou obrazovku')}if($('#dSet').open)openSettings()}
 function openSettings(){unlock();const B=$('#settings');B.replaceChildren();const row=(t,opts,curV,fn)=>{const r=el('div','row');r.append(el('b','',t));const o=el('div','opts');opts.forEach(([v,n])=>{const b=el('button',v===curV?'sel':'',n);b.setAttribute('aria-pressed',v===curV);b.onclick=()=>{fn(v);openSettings()};o.append(b)});r.append(o);B.append(r)};
   if(S.playing){if(S.mode==='online'){B.append(el('p','','PIN vašeho světa: '+S.code));const b=el('button','gold','Poslat odkaz protějšku');b.onclick=share;B.append(b)}
     else row('Druhá postava',[[true,'Chodí se mnou'],[false,'Čeká na místě']],S.follow,v=>S.follow=v)}
-  row('Vypravěč',[[true,'Zapnutý'],[false,'Vypnutý']],opt.voice,v=>{opt.voice=voice.on=v;saveOpt();S.vt?.();v?say1('k1e-1','Ahoj. Ty mě… ty mě vidíš?','z'):hush()});
-  row('Hudba a zvuky',[[true,'Zapnuté'],[false,'Vypnuté']],opt.sound,v=>{opt.sound=v;setSound(v);saveOpt()});
+  if(canFull())row('Celá obrazovka',[[true,'Zapnutá'],[false,'Vypnutá']],isFull(),v=>{if(v!==isFull())toggleFull()});
+  row('Hudba',[[true,'Zapnutá'],[false,'Vypnutá']],opt.music,v=>{opt.music=v;setMusic(v);saveOpt()});
+  row('Zvuky hry',[[true,'Zapnuté'],[false,'Vypnuté']],opt.sound,v=>{opt.sound=v;setSound(v);saveOpt();sound('light')});
+  row('Vypravěč a hlasy',[[true,'Zapnuté'],[false,'Vypnuté']],opt.voice,v=>{opt.voice=voice.on=v;saveOpt();S.vt?.();v?say1('k1e-1','Ahoj. Ty mě… ty mě vidíš?','z'):hush()});
   row('Otáčení pohledu',[[.65,'Pomalé'],[1,'Střední'],[1.5,'Rychlé']],opt.cam,v=>{opt.cam=input.sens=v;saveOpt()});
   row('Kvalita obrazu',[['auto','Sama'],['0','Úsporná'],['1','Střední'],['2','Vysoká']],String(opt.q),v=>{opt.q=v;saveOpt();dprK=1;setQuality(v==='auto'?(touch?1:2):+v)});
   if(S.playing){row('Oblečení',OUTFITS.map((o,i)=>[i,o[2]]),S.store.get('fit.'+S.me,0)|0,v=>{S.store.set('fit.'+S.me,v);refresh()});
@@ -406,18 +412,19 @@ function aloneTick(){if(S.mode!=='online'||!S.net)return;const t=performance.now
   if($('#dWait').open)drawWait()}
 function drawWait(){put('#wName','Čekáš na '+ACC[other()]);put('#wCode',S.code);const i=S.net?.info||{ok:0,all:0};put('#wNet',i.ok?`Tvůj telefon je připojený (${i.ok} ze ${i.all} serverů).`:S.net?.online?'Ověřuji spojení…':'Tvůj telefon se zatím nepřipojil. Zkontroluj internet.');$('#wNet').className=i.ok?'ok':''}
 function openWait(){drawWait();$('#wIn').value='';$('#wErr').hidden=true;if(!$('#dWait').open)$('#dWait').showModal()}
-function start(mode,role,code){initAudio();unlock();setSound(opt.sound);S.mode=mode;S.me=role;S.code=code||'';openStore(mode==='local'?'spolu':code);
+function start(mode,role,code){unlock();setSound(opt.sound);setMusic(opt.music);playMusic();S.mode=mode;S.me=role;S.code=code||'';openStore(mode==='local'?'spolu':code);
   if(mode==='online'){connect();S.alone=performance.now()}
   const c=chapterNow(),p=CHAPTERS[c].spawn;for(const r of['z','v']){const b=body[r],s=r==='z'?-1:1;const q=p||(mode==='local'?[role==='z'?-40+s:40+s,20]:r==='z'?[-40,20]:[40,20]);b.x=q[0]+(p?s:0);b.z=q[1];b.gy=null;b.ry=Math.atan2(-b.x,-b.z)}
   T.setBridge(doneId('k5c'));navReset();ch[other()].root.visible=mode==='local';input.yaw=me().ry+Math.PI;camSnap=true;S.playing=true;S.stage=boyStage();
   document.body.classList.remove('in-menu');$('#menu').hidden=true;$('#hud').hidden=false;input.enabled=true;cur={key:'',ch:-1,quests:[]};refresh(true);renderLog();S.snapMood=true;
-  try{if(touch&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}
+  try{if(touch&&opt.full!==false&&!isFull()&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}
   navigator.wakeLock?.request('screen').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 let pend={kind:'join',code:''};
 function menu(){const show=id=>{for(const s of['mHome','mRole'])$('#'+s).hidden=s!==id};
   const w=LS.get('world',null),h=new URLSearchParams(location.hash.slice(1)),hc=cleanCode(h.get('svet')),hr=h.get('za');
   if(w&&cleanCode(w.code)){const b=$('#mCont');b.hidden=false;const pin=w.code.length===4;b.textContent='Pokračovat jako '+NAMES[w.role==='v'?'v':'z']+(pin?', PIN '+w.code:' ve starém lese');b.className=pin?'gold':'';b.onclick=()=>start('online',w.role==='v'?'v':'z',cleanCode(w.code));if(pin)$('#mNew').className='';else $('#mNew').after(b)}
   const role=(k,code='')=>{pend={kind:k,code};$('#codeRow').hidden=k!=='join';$('#codeErr').hidden=true;$('#codeIn').value=code;document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('sel',!!code&&b.dataset.role===hr));show('mRole')};
+  for(const b of D.querySelectorAll('[data-full]'))b.onclick=toggleFull;for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,fullUI);fullUI();
   for(const b of document.querySelectorAll('[data-set]'))b.onclick=openSettings;const vt=()=>{const b=$('#mVoice');b.textContent='Vypravěč: '+(opt.voice?'zapnutý':'vypnutý');b.setAttribute('aria-pressed',opt.voice)};vt();S.vt=vt;$('#mVoice').onclick=()=>{opt.voice=!opt.voice;voice.on=opt.voice;saveOpt();vt();unlock();if(opt.voice)say1('k1e-1','Ahoj. Ty mě… ty mě vidíš?','z');else hush()};
   $('#mNew').onclick=()=>role('join');$('#mLocal').onclick=()=>role('local');document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('mHome'));
   document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{const r=b.dataset.role;if(pend.kind==='local')return start('local',r);const c=cleanCode($('#codeIn').value);if(!c){$('#codeErr').textContent='PIN má čtyři číslice.';$('#codeErr').hidden=false;$('#codeIn').focus();return}start('online',r,c)});
@@ -427,7 +434,7 @@ function menu(){const show=id=>{for(const s of['mHome','mRole'])$('#'+s).hidden=
 function bind(){initInput(canvas,$('#stick'),$('#knob'));
   $('#bAct').onclick=()=>{input.act=true};$('#bJump').onpointerdown=e=>{e.preventDefault();input.jump=true};$('#bJump').onclick=e=>{if(e.detail===0)input.jump=true};$('#beat').onpointerdown=e=>{e.preventDefault();beatTap()};
   $('#bEmote').onclick=()=>{$('#emotes').hidden=!$('#emotes').hidden};document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{$('#emotes').hidden=true;emote(b.dataset.e)});
-  $('#bSwitch').onclick=()=>switchRole(other());$('#fnext').onclick=nextPage;$('#fvoice').onclick=()=>{opt.voice=voice.on=!opt.voice;saveOpt();if(S.film)showPage();if(!opt.voice)hush()};$('#bBook').onclick=openBook;$('#bPhoto').onclick=takePhoto;$('#bHome').onclick=openDecor;$('#qrow').onclick=()=>{qShow(!qOpen);sound('ui')};$('#qgo').onclick=()=>{if(go)go=null;else guide();S.hudDirty=true};$('#tip').onclick=hideTip;input.onTap=tapAt;$('#partner').onclick=()=>{if(!S.peer.on)openWait()};$('#wShare').onclick=share;$('#wForm').onsubmit=e=>{e.preventDefault();const v=$('#wIn').value,c=cleanCode(v);if(!c||c===S.code){$('#wErr').textContent=c?'V tomhle světě už jsi.':'PIN má čtyři číslice.';$('#wErr').hidden=false;return}$('#wErr').hidden=true;$('#dWait').close();joinWorld(c);toast('Přecházíš do světa s PINem '+c+'.')};$('#bMenu').onclick=openSettings;
+  $('#bSwitch').onclick=()=>switchRole(other());$('#fnext').onclick=nextPage;$('#fvoice').onclick=()=>{opt.voice=voice.on=!opt.voice;saveOpt();if(S.film){showPage();duck(opt.voice)}if(!opt.voice)hush()};$('#bBook').onclick=openBook;$('#bPhoto').onclick=takePhoto;$('#bHome').onclick=openDecor;$('#qrow').onclick=()=>{qShow(!qOpen);sound('ui')};$('#qgo').onclick=()=>{if(go)go=null;else guide();S.hudDirty=true};$('#tip').onclick=hideTip;input.onTap=tapAt;$('#partner').onclick=()=>{if(!S.peer.on)openWait()};$('#wShare').onclick=share;$('#wForm').onsubmit=e=>{e.preventDefault();const v=$('#wIn').value,c=cleanCode(v);if(!c||c===S.code){$('#wErr').textContent=c?'V tomhle světě už jsi.':'PIN má čtyři číslice.';$('#wErr').hidden=false;return}$('#wErr').hidden=true;$('#dWait').close();joinWorld(c);toast('Přecházíš do světa s PINem '+c+'.')};$('#bMenu').onclick=openSettings;
   $('#bChat').onclick=()=>{unread=0;$('#unread').hidden=true;renderLog();$('#dChat').showModal();$('#log').scrollTop=1e6};
   $('#chatForm').onsubmit=e=>{e.preventDefault();const i=$('#chatIn'),x=i.value.trim();if(!x)return;i.value='';S.store.say(S.me,x);bub[S.me]={x,t:time+4+x.length*.06};renderLog();sendState(true);if(!touch)return;$('#dChat').close()};
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>input.reset())});

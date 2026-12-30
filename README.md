@@ -34,11 +34,12 @@ Po konci příběhu zbývají stále nové společné vzpomínky, spaní a nové
 | `js/voice.js`, `hlasy/` | vypravěč a nahrávky. Soubor `hlasy/k1-1.mp3` patří k první větě 1. kapitoly, seznam vět je v `js/story.js` |
 | `js/net.js` | spojení dvou hráčů |
 | `js/store.js` | ukládání a slučování postupu |
-| `js/audio.js` | hudba a zvuky, vznikají přímo v prohlížeči |
+| `js/audio.js` | zvuky hry a přehrávání hudby a hlasů, každé zvlášť |
+| `hudba/` | předem spočítaná hudba po kouscích, vyrábí ji `nastroje/hudba.html` |
 | `lib/` | Three.js a písma uložené přímo v repozitáři |
 | `archiv-2d/` | původní 2D prototypy a návrh Firebase |
 
-Při větší změně zvyšte v `index.html` číslo `?v=4`, jinak telefony chvíli ukazují starou verzi.
+Při větší změně zvyšte v `index.html` číslo `?v=5`, jinak telefony chvíli ukazují starou verzi.
 
 Hlasy byly vytvořené v ElevenLabs.
 

@@ -9,8 +9,8 @@
 <title>Nerozluční</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍀</text></svg>">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=4">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=4","./js/characters.js":"./js/characters.js?v=4","./js/critters.js":"./js/critters.js?v=4","./js/game.js":"./js/game.js?v=4","./js/input.js":"./js/input.js?v=4","./js/nav.js":"./js/nav.js?v=4","./js/net.js":"./js/net.js?v=4","./js/props.js":"./js/props.js?v=4","./js/room.js":"./js/room.js?v=4","./js/store.js":"./js/store.js?v=4","./js/story.js":"./js/story.js?v=4","./js/terrain.js":"./js/terrain.js?v=4","./js/util.js":"./js/util.js?v=4","./js/voice.js":"./js/voice.js?v=4","./js/world.js":"./js/world.js?v=4"}}</script>
+<link rel="stylesheet" href="style.css?v=5">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=5","./js/characters.js":"./js/characters.js?v=5","./js/critters.js":"./js/critters.js?v=5","./js/game.js":"./js/game.js?v=5","./js/input.js":"./js/input.js?v=5","./js/nav.js":"./js/nav.js?v=5","./js/net.js":"./js/net.js?v=5","./js/props.js":"./js/props.js?v=5","./js/room.js":"./js/room.js?v=5","./js/store.js":"./js/store.js?v=5","./js/story.js":"./js/story.js?v=5","./js/terrain.js":"./js/terrain.js?v=5","./js/util.js":"./js/util.js?v=5","./js/voice.js":"./js/voice.js?v=5","./js/world.js":"./js/world.js?v=5"}}</script>
 </head>
 <body class="in-menu loading">
 <canvas id="stage" aria-label="Kouzelný les"></canvas>
@@ -30,6 +30,7 @@
     <button id="bBook" aria-label="Kronika"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.7v13.4c3-.3 6 .1 8 1.8 2-1.7 5-2.1 8-1.8V4.3c-3-.3-6 .1-8 1.7zM12 6v13.5"/></svg></button>
     <button id="bChat" aria-label="Zprávy"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><em id="unread" hidden></em></button>
     <button id="bPhoto" aria-label="Vyfotit vzpomínku"><svg viewBox="0 0 24 24"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button id="bFull" data-full aria-label="Na celou obrazovku"><svg viewBox="0 0 24 24"><path class="fo" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="fi" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
     <button id="bMenu" aria-label="Nastavení"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </nav>
   <div id="stick"><div id="knob"></div></div>
@@ -60,7 +61,7 @@
       <button id="mNew" class="gold">Hrát spolu na dvou telefonech</button>
       <button id="mLocal">Hrát na jednom zařízení</button>
     </div>
-    <div class="quick"><button id="mVoice"></button><button data-set>Nastavení</button></div>
+    <div class="quick"><button id="mVoice"></button><button data-set>Nastavení</button><button id="mFull" data-full aria-label="Na celou obrazovku"><svg viewBox="0 0 24 24"><path class="fo" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="fi" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button></div>
   </div>
   <div class="sheet" id="mRole" hidden>
     <h2>Kým budeš?</h2>
@@ -84,6 +85,6 @@
 <dialog id="dSet"><header><h2>Nastavení</h2><button data-close>Zavřít</button></header><div id="settings"></div></dialog>
 <dialog id="dDecor"><header><h2>Zařídit domov</h2><button data-close>Zavřít</button></header><p>Vybraná věc se postaví před tebe. Pak ji můžeš zase sebrat a dát jinam.</p><div id="decor"></div><h3>Barva střechy</h3><div id="roofs"></div></dialog>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
-<script type="module" src="js/game.js?v=4"></script>
+<script type="module" src="js/game.js?v=5"></script>
 </body>
 </html>

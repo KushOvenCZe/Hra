@@ -1,37 +1,62 @@
-// Veškerá hudba a zvuky vznikají přímo v prohlížeči, žádné nahrávky.
-let ac,master,music,sfx,rev,noiseB,rainG,on=true,mood='dusk',bar=0,timer=null,next=0;
-const mtof=m=>440*2**((m-69)/12);
-export function initAudio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
-  master=ac.createGain();master.gain.value=on?.8:0;const cp=ac.createDynamicsCompressor();master.connect(cp).connect(ac.destination);
-  music=ac.createGain();music.gain.value=.5;sfx=ac.createGain();sfx.gain.value=.7;music.connect(master);sfx.connect(master);
-  rev=ac.createConvolver();const L=ac.sampleRate*2.6,b=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.8)}rev.buffer=b;const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg).connect(master);
+// Zvuky vznikají přímo v prohlížeči. Hudba jsou předem spočítané kousky z hudba/ (vyrábí je nastroje/hudba.html),
+// takže při hraní telefon nic neskládá a hudba se nezadrhává, ani když má grafika napilno.
+// Tři samostatné cesty: hudba, zvuky hry (přes kompresor) a hlasy. Navzájem se neovlivňují.
+let ac,bus,sfx,rev,noiseB,rainG,duckG,musG,voiceG,rain=0,sfxOn=true,musOn=true,mood='dusk',play=false;
+const mtof=m=>440*2**((m-69)/12),VOL=.28;
+export function initAudio(){if(ac){wake();return}try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:.08})}catch{return}
+  bus=ac.createGain();bus.gain.value=sfxOn?.8:0;const cp=ac.createDynamicsCompressor();bus.connect(cp).connect(ac.destination);
+  sfx=ac.createGain();sfx.gain.value=.7;sfx.connect(bus);
+  duckG=ac.createGain();musG=ac.createGain();musG.gain.value=musOn?VOL:0;duckG.connect(musG).connect(ac.destination);voiceG=ac.createGain();voiceG.gain.value=.95;voiceG.connect(ac.destination);
+  rev=ac.createConvolver();const L=ac.sampleRate*1.8|0,b=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.4)}rev.buffer=b;const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg).connect(bus);
   noiseB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const n=noiseB.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
-  const wind=ac.createBufferSource();wind.buffer=noiseB;wind.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ac.createGain();g.gain.value=.022;const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.09;lg.gain.value=.012;lfo.connect(lg).connect(g.gain);lfo.start();wind.connect(f).connect(g).connect(master);wind.start();
-  const rain=ac.createBufferSource();rain.buffer=noiseB;rain.loop=true;const hf=ac.createBiquadFilter();hf.type='bandpass';hf.frequency.value=2600;hf.Q.value=.35;rainG=ac.createGain();rainG.gain.value=0;rain.connect(hf).connect(rainG).connect(master);rain.start();
-  next=ac.currentTime+.3;timer=setInterval(sched,400)}
-export function setSound(v){on=v;if(ac)master.gain.setTargetAtTime(v?.8:0,ac.currentTime,.1)}
+  const wind=ac.createBufferSource();wind.buffer=noiseB;wind.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ac.createGain();g.gain.value=.022;const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.09;lg.gain.value=.012;lfo.connect(lg).connect(g.gain);lfo.start();wind.connect(f).connect(g).connect(bus);wind.start();
+  const rn=ac.createBufferSource();rn.buffer=noiseB;rn.loop=true;const hf=ac.createBiquadFilter();hf.type='bandpass';hf.frequency.value=2600;hf.Q.value=.35;rainG=ac.createGain();rainG.gain.value=rain*.085;rn.connect(hf).connect(rainG).connect(bus);rn.start();
+  // po hovoru nebo návratu z jiné aplikace se zvuk sám probudí, na pozadí mlčí
+  document.addEventListener('visibilitychange',()=>document.hidden?ac.suspend().catch(()=>{}):wake());addEventListener('pointerdown',wake,true);
+  setInterval(tick,700)}
+function wake(){if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}
+export function setSound(v){sfxOn=v;if(ac)bus.gain.setTargetAtTime(v?.8:0,ac.currentTime,.08)}
+export function setMusic(v){musOn=v;if(!ac)return;musG.gain.setTargetAtTime(v?VOL:0,ac.currentTime,v?.4:.12);if(!v)fade(.5);else tick()}
+export function playMusic(){play=true;tick()}
 export const setMusicMood=m=>{mood=m};
-export function setRain(v){if(ac)rainG.gain.setTargetAtTime(v*.085,ac.currentTime,.8)}
-export function duck(v){if(ac)music.gain.setTargetAtTime(v?.18:.5,ac.currentTime,.3)}
-function tone(f,t,d,{type='sine',g=.1,a=.006,out=sfx,wet=.5,slide}={}){const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;e.connect(w).connect(rev)}o.start(t);o.stop(t+d+.05)}
-const box=(m,t,v)=>{const f=mtof(m);tone(f,t,2.2,{g:.085*v,out:music,wet:.8});tone(f*3.01,t,.7,{g:.018*v,out:music,wet:.6});tone(f*2,t,1.1,{g:.022*v,out:music,wet:.6})};
-const pad=(m,t,d)=>{for(const k of[-4,4]){const o=ac.createOscillator(),e=ac.createGain(),fl=ac.createBiquadFilter();o.type='triangle';o.frequency.value=mtof(m);o.detune.value=k;fl.type='lowpass';fl.frequency.value=900;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.028,t+d*.35);e.gain.linearRampToValueAtTime(0,t+d*1.15);o.connect(fl).connect(e).connect(music);e.connect(rev);o.start(t);o.stop(t+d*1.2)}};
-const SET={ // [tónina, akordy, tempo doby]
-  dusk:[62,[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],.62],sunset:[65,[[0,4,7],[-3,0,4],[5,9,12],[-5,2,7]],.56],gold:[67,[[0,4,7],[7,11,14],[-3,0,4],[5,9,12]],.52],
-  storm:[57,[[0,3,7],[-4,0,3],[-7,0,5],[-5,-1,2]],.74],night:[64,[[0,4,7],[4,7,11],[5,9,12],[0,4,7]],.68],dawn:[62,[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]],.54],day:[60,[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],.52]};
-let last=7;
-function sched(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime)next=ac.currentTime+.1;
-  while(next<ac.currentTime+1.4){const[k,ch,b]=SET[mood]||SET.day,c=ch[bar%4],d=b*6;c.forEach((n,i)=>pad(k-12+n+(i?0:-12),next,d));
-    const sc=[...c,...c.map(n=>n+12)];const pat=bar%2?[0,2,3,5]:[0,1,2,4,5];
-    for(const s of pat){if(Math.random()<.16)continue;const st=[-2,-1,1,2][Math.random()*4|0];last=Math.min(5,Math.max(0,((last+st)%6+6)%6));box(k+12+sc[last],next+s*b+Math.random()*.02,.7+Math.random()*.4)}
-    if(bar%8===7)box(k+24+c[2],next+4*b,.6);next+=d;bar++}}
+export function setRain(v){if(v===rain)return;rain=v;if(ac)rainG.gain.setTargetAtTime(v*.085,ac.currentTime,.8)}
+// při řeči se hudba jemně ztiší a zpátky jde pomalu, ať mezi větami nepumpuje
+export function duck(v){if(!ac)return;const g=duckG.gain,t=ac.currentTime;g.cancelScheduledValues(t);v?g.setTargetAtTime(.42,t,.35):g.setTargetAtTime(1,t+.9,.9)}
+
+/* ---------- hudba ---------- */
+// délka kousku bez dozvuku v sekundách (4 takty po 6 dobách); dozvuk se překrývá s dalším kouskem
+const LEN={dusk:.62*24,sunset:.56*24,gold:.52*24,storm:.74*24,night:.68*24,dawn:.54*24,day:.52*24},PARTS=6;
+let grp=null,files=new Map,busy=false,want='',wantT=0;
+function fade(d){if(!grp)return;const g=grp;grp=null;const t=ac.currentTime;g.g.gain.setTargetAtTime(0,t,d/3);for(const s of g.src)try{s.stop(t+d*1.6)}catch{}setTimeout(()=>g.g.disconnect(),d*2000+500)}
+async function part(m,i){const k=m+'-'+i;let a=files.get(k);if(!a){const r=await fetch('hudba/'+k+'.mp3');if(!r.ok)throw 0;a=await r.arrayBuffer();if(files.size>17)files.delete(files.keys().next().value);files.set(k,a)}return ac.decodeAudioData(a.slice(0))}
+async function tick(){if(!ac||ac.state!=='running'||!play||!musOn||busy)return;const m=LEN[mood]?mood:'day',now=ac.currentTime;
+  if(m!==want){want=m;wantT=now}
+  // nová nálada: až když chvíli vydrží, a starou necháme hrát, dokud není nová připravená
+  const change=grp&&grp.m!==m&&now-wantT>1.2;if(grp&&!change&&grp.next-now>9)return;const use=grp&&!change?grp.m:m;
+  busy=true;let i;do i=Math.random()*PARTS|0;while(grp&&grp.m===use&&grp.i===i);let b=null;
+  try{b=await part(use,i)}catch{if(grp&&grp.m===use&&grp.next-ac.currentTime<3)b=grp.buf}
+  busy=false;if(!b||!musOn||ac.state==='closed')return;
+  if(!grp||grp.m!==use){fade(3.2);const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+1.2);g.connect(duckG);grp={m:use,g,src:new Set,next:ac.currentTime+.15}}
+  const g=grp,s=ac.createBufferSource(),t=Math.max(g.next,ac.currentTime+.1);s.buffer=b;s.connect(g.g);s.onended=()=>{g.src.delete(s);s.disconnect()};s.start(t);g.src.add(s);g.i=i;g.buf=b;g.next=t+LEN[use]}
+export const musicInfo=()=>({mood:grp?.m,ahead:grp?grp.next-ac.currentTime:0,state:ac?.state,n:grp?.src.size||0});
+
+/* ---------- hlasy ---------- */
+const clips=new Map;
+// přehraje nahrávku; vrací ovladač {time, stop}, nebo null, když zvuk není k dispozici
+export function clip(url,onend,onfail){if(!ac)return null;wake();let src=null,g=null,t0=0,dead=false;
+  (async()=>{let b=clips.get(url);if(!b){const r=await fetch(url);if(!r.ok)throw 0;b=await ac.decodeAudioData(await r.arrayBuffer());if(clips.size>5)clips.delete(clips.keys().next().value);clips.set(url,b)}
+    if(dead)return;src=ac.createBufferSource();g=ac.createGain();src.buffer=b;src.connect(g).connect(voiceG);src.onended=()=>{g.disconnect();if(!dead){dead=true;onend()}};t0=ac.currentTime+.03;src.start(t0)})().catch(()=>{if(!dead){dead=true;onfail()}});
+  return{get time(){return src&&!dead?ac.currentTime-t0-(ac.outputLatency||0):-1},stop(){if(dead)return;dead=true;if(src){g.gain.setTargetAtTime(0,ac.currentTime,.02);try{src.stop(ac.currentTime+.12)}catch{}}}}}
+
+/* ---------- zvuky hry ---------- */
+function tone(f,t,d,{type='sine',g=.1,a=.006,out=sfx,wet=.5,slide}={}){const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;e.connect(w).connect(rev)}o.onended=()=>e.disconnect();o.start(t);o.stop(t+d+.05)}
 let amb={day:1,night:0,storm:0,room:0};export const setAmb=a=>{amb=a};
-setInterval(()=>{if(!ac||ac.state!=='running'||document.hidden)return;const t=ac.currentTime+.05;if(amb.storm||amb.room)return;
+setInterval(()=>{if(!ac||!sfxOn||ac.state!=='running'||document.hidden)return;const t=ac.currentTime+.05;if(amb.storm||amb.room)return;
   if(amb.night){if(Math.random()<.7)for(let i=0;i<4;i++)tone(4300+Math.random()*120,t+i*.07,.05,{g:.012,wet:.2});if(Math.random()<.05){tone(420,t,.35,{g:.05,a:.08,slide:380,wet:.9});tone(400,t+.55,.7,{g:.05,a:.1,slide:350,wet:.9})}}
   else if(Math.random()<.42){const f=2200+Math.random()*1900,n=2+Math.random()*5|0,k=Math.random();for(let i=0;i<n;i++)tone(f*(k<.5?1+i*.05:1-(i%2)*.12),t+i*(.08+k*.07),.07+k*.05,{g:.016+Math.random()*.014,slide:f*(1.15+Math.random()*.3),wet:.7})}},1300);
-export function bellNote(i){if(!ac||ac.state!=='running')return;const t=ac.currentTime,m=[72,76,79,84][i];tone(mtof(m),t,2.4,{g:.2,wet:.9});tone(mtof(m)*2.76,t,.9,{g:.05,wet:.8})}
+export function bellNote(i){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.currentTime,m=[72,76,79,84][i];tone(mtof(m),t,2.4,{g:.2,wet:.9});tone(mtof(m)*2.76,t,.9,{g:.05,wet:.8})}
 let combo=0,ct=0;
-export function sound(n){if(!ac||ac.state!=='running')return;const t=ac.currentTime,R=1+(Math.random()-.5)*.04;
+export function sound(n){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.currentTime,R=1+(Math.random()-.5)*.04;
   if(n==='collect'){combo=t-ct<4?Math.min(combo+1,6):0;ct=t;const m=74+[0,2,4,7,9,12,14][combo];tone(mtof(m)*R,t,.7,{g:.16});tone(mtof(m+7)*R,t+.07,.9,{g:.1})}
   if(n==='done')[67,71,74,79,83].forEach((m,i)=>tone(mtof(m),t+i*.09,1.4,{g:.13}));
   if(n==='chapter')[60,64,67,72,76,79,84].forEach((m,i)=>{tone(mtof(m),t+i*.13,2.6,{g:.12,wet:.9});tone(mtof(m-12),t+i*.13,2,{g:.04,type:'triangle'})});
