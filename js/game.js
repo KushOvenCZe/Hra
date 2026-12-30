@@ -268,7 +268,7 @@ function hugFx(A,B){sound('hug');bursts.emit((A.x+B.x)/2,A.y+1.7,(A.z+B.z)/2,14,
 let nearT=0,owlT=0,owlIn=false;function nearTick(night,storm){if(time-nearT<.2)return;nearT=time;const A=me(),off=S.film||S.night||inside(A.z);const k=(d,a,b)=>clamp((b-d)/(b-a));
   if(off){setNear({});return}let l=99,t=99;for(const p of T.lamps)l=Math.min(l,Math.hypot(p.x-A.x,p.z-A.z));for(const p of T.trees)t=Math.min(t,Math.hypot(p[0]-A.x,p[1]-A.z));
   setNear({lampa:storm?0:k(l,.9,4),ptaci:storm?0:k(t,1.8,6.5)*clamp((.8-T.cur.stars)/.35),jezero:k(lakeD(A.x,A.z)-14,0,11)*(storm?.5:1),potok:k(Math.abs(riverD(A.x,A.z))-2.5,0,9)*(storm?.6:1)});
-  const o=animals.by.sova,d=dist(o,A);if(d<6.5){if(!owlIn&&time>owlT){owlIn=true;owlT=time+14;ambShot('sova',k(d,2,11))}}else if(d>9)owlIn=false}
+  const o=animals.by.sova,d=dist(o,A);if(d<6.5){if(!owlIn&&time>owlT){owlIn=true;owlT=time+14;const v=k(d,1.5,11);ambShot('sova',v);setTimeout(()=>ambShot('sova',v*.6,.94),2100)}}else if(d>9)owlIn=false}
 
 /* ---------- Pohyb ---------- */
 function step(p,dx,dz){const ox=p.x,oz=p.z;p.x+=dx;p.z+=dz;resolve(p);if(blocked(p.x,p.z)){const nx=p.x,nz=p.z;p.x=nx;p.z=oz;if(blocked(p.x,p.z)){p.x=ox;p.z=nz;if(blocked(p.x,p.z)){p.x=ox;p.z=oz}}}}
@@ -436,7 +436,7 @@ function openSettings(){unlock();const B=$('#settings');B.replaceChildren();cons
   row('Kvalita obrazu',[['auto','Sama'],['0','Úsporná'],['1','Střední'],['2','Vysoká']],String(opt.q),v=>{opt.q=v;saveOpt();dprK=1;setQuality(v==='auto'?(touch?1:2):+v)});
   if(S.playing){row('Oblečení',OUTFITS.map((o,i)=>[i,o[2]]),S.store.get('fit.'+S.me,0)|0,v=>{S.store.set('fit.'+S.me,v);refresh()});
     const h=el('button','','Vrátit se k čtyřlístku');h.onclick=()=>{const A=me();grab(false);go=null;ch[S.me].emote='';A.x=0;A.z=4.5;A.gy=null;camSnap=true;$('#dSet').close()};const tu=el('button','','Zopakovat rady k ovládání');tu.onclick=()=>{S.tip=0;S.tipT=S.moved=S.looked=0;$('#dSet').close()};const x=el('button','','Odejít do hlavní nabídky');x.onclick=()=>{S.net?.send('bye',{r:S.me},S.me+'p');S.store.flush();setTimeout(()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()},150)};B.append(h,tu,x)}
-  B.append(el('p','',touch?'Levým palcem chodíš, tahem vpravo se rozhlížíš. Ťuknutím na zem tam dojdeš sám.':'WASD nebo šipky chůze, mezerník skok, E akce, myš pohled. Kliknutím na zem tam dojdeš sám.'),el('p','','Hlasy vznikly v ElevenLabs.'));if(!$('#dSet').open)$('#dSet').showModal()}
+  B.append(el('p','',touch?'Levým palcem chodíš, tahem vpravo se rozhlížíš. Ťuknutím na zem tam dojdeš sám.':'WASD nebo šipky chůze, mezerník skok, E akce, myš pohled. Kliknutím na zem tam dojdeš sám.'),el('p','','Hlasy a zvuky lesa: elevenlabs.io'));if(!$('#dSet').open)$('#dSet').showModal()}
 
 /* ---------- Start hry ---------- */
 const openStore=slot=>{S.store=new Store(slot+'.2');S.store.onChange=()=>{sendState();refresh()}};
