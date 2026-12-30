@@ -5,10 +5,10 @@ Běží jako obyčejné statické stránky (GitHub Pages), nic se neinstaluje an
 
 ## Jak se hraje
 
-- **Založit náš svět** vytvoří kód a odkaz. Druhý hráč odkaz otevře a potvrdí postavu.
+- **Hrát spolu na dvou telefonech:** oba zadají stejný čtyřmístný PIN a každý si vybere svou postavu.
 - **Hrát na jednom zařízení**: druhá postava chodí s tebou a tlačítkem se mezi nimi přepíná. Hodí se i na vyzkoušení.
 - Mobil: levá strana obrazovky je joystick, tahem po pravé se otáčí pohled, dvěma prsty se přibližuje.
-- Ťuknutím na zem tam postava dojde sama. Tlačítko **Doveď mě** ji dovede k úkolu.
+- Ťuknutím na zem tam postava dojde sama. Zelená šipka u úkolu ji dovede k cíli. Ťuknutím na úkol se rozbalí popis.
 - Počítač: WASD nebo šipky, mezerník skok, E akce, myš otáčí pohled.
 
 ## Příběh a úkoly
@@ -38,15 +38,17 @@ Po konci příběhu zbývají stále nové společné vzpomínky, spaní a nové
 | `lib/` | Three.js a písma uložené přímo v repozitáři |
 | `archiv-2d/` | původní 2D prototypy a návrh Firebase |
 
-Při větší změně zvyšte v `index.html` číslo `?v=2`, jinak telefony chvíli ukazují starou verzi.
+Při větší změně zvyšte v `index.html` číslo `?v=4`, jinak telefony chvíli ukazují starou verzi.
 
 Hlasy byly vytvořené v ElevenLabs.
 
 ## Online spojení
 
-Telefony si posílají zprávy přes tři veřejné MQTT servery (EMQX, HiveMQ a Eclipse) najednou, stačí když jede jeden.
-Obsah je zašifrovaný klíčem odvozeným z kódu světa, takže server vidí jen nečitelná data.
-Kdo má kód, ten se do světa dostane, proto ho neposílejte nikomu dalšímu.
+Telefony si posílají zprávy přes čtyři veřejné MQTT servery (EMQX, HiveMQ, Eclipse a Mosquitto) najednou, stačí když mají oba společný jeden. Server se počítá, až když se od něj vrátí vlastní zpráva.
+
+Svět otevírá čtyřmístný PIN, který oba zadají stejně. Je pohodlný, ale slabý: kdo ho uhodne, dostane se dovnitř a přečte i zprávy. Dvanáctimístné kódy z prvních verzí platí dál. Kdo je v lese sám, tomu se po 12 s ukáže okno s PINem k porovnání.
+Obsah je zašifrovaný klíčem odvozeným z PINu, takže server vidí jen nečitelná data.
+Kdo má PIN, ten se do světa dostane, proto ho neříkejte nikomu dalšímu.
 Postup je uložený v obou zařízeních a při každém setkání se sloučí. Veřejné servery nic nezaručují,
 takže společný svět drží hlavně tahle dvě zařízení. Fotky zůstávají jen v zařízení, kde vznikly.
 
@@ -59,3 +61,9 @@ python3 -m http.server 8000
 ```
 
 a otevřít `http://localhost:8000`.
+
+## Ukládání a hraní o samotě
+
+Postup se ukládá v každém telefonu a zároveň zůstává jako poslední zpráva na serverech. Kdo se připojí sám se stejným PINem, může plnit své úkoly, společné počkají na oba. Při dalším setkání se oba postupy sloučí, nic se nepřepíše.
+
+Ústa postav se hýbou podle `hlasy/usta.json` (hlasitost nahrávek patnáctkrát za vteřinu). Po výměně nahrávky je potřeba soubor přepočítat.

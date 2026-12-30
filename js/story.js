@@ -63,7 +63,7 @@ export const CHAPTERS=[
    {id:'k5b',who:'v',type:'collect',item:'herb',n:9,title:'Liány na svázání',hint:'Najdi pružné liány.',at:sc('k5b',17,0,2,23,9,6.5)},
    {id:'k5c',who:'both',type:'carry',obj:'log',title:'Kláda na most',hint:'Chyťte kládu oba a společně ji doneste k mostu.',from:[5,-8],to:[20.2,-19.6],bridge:true,done:'Most drží'},
    {id:'k5x',who:'both',type:'relay',prop:'lantern',cols:[0x74ec92,0xff9a4d],verbs:['Rozsvítit','Rozsvítit'],n:6,mood:'dusk',title:'Světla na vrch',hint:'Rozsviťte spolu cestu přes most až nahoru.',at:()=>[[29,-32],[33.5,-31.5],[35,-37],[39.5,-36.5],[40,-42.5],[45.5,-40]],done:'Vrch svítí'},
-   {id:'k5d',who:'z',type:'lead',solo:true,title:'Ztracený prstýnek',hint:'Prstýnek vypadl z kapsy! Tom ho čmuchá, běž za ním.',to:[36,-32],done:'Tom ho našel',say:[['z','Tome, ty jsi poklad. A ani slovo Verušce.']]},
+   {id:'k5d',who:'z',type:'lead',solo:true,title:'Ztracený prstýnek',hint:'Prstýnek vypadl z kapsy! Tom ho čmuchá, běž za ním.',to:[36,-32],done:'Tom ho našel',say:[['z','Tome, ty jsi poklad. A ani slovo Veverušce.']]},
    {id:'k5e',who:'v',type:'collect',item:'star',n:6,mood:'dusk',title:'Spadlé hvězdičky',hint:'Na vrchu spadly hvězdičky. Posbírej je.',at:sc('k5e',43,-42,4,17,6,3.5)},
    {id:'k5f',who:'both',type:'plates',time:5,mood:'night',title:'Otázka',hint:'Stoupněte si naproti sobě mezi staré kameny.',pos:near('hill'),gap:2.2,done:'Řekla ano!',say:[['z','Veveruško, já… Chceš se mnou zestárnout? Teda, duchové nestárnou, ale…'],['v','Ano.'],['z','Já to ještě nedořekl.'],['v','Ano, ano a ano.']]}]},
  {id:'k6',title:'Navždy spolu',who:'z',mood:'gold',view:'wedding',spawn:[-31,-17],
