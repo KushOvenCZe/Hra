@@ -153,3 +153,15 @@ dialog button{background:#22585a}dialog button:hover{background:#2c6c6d}dialog .
 @media(orientation:portrait) and (max-width:560px){#say{width:90vw;bottom:calc(236px + var(--sb))}#tip{bottom:calc(250px + var(--sb))}}
 @media(orientation:landscape) and (max-height:470px){#tip{bottom:90px}#say{bottom:12px;width:48vw}.quick button{min-height:40px;padding:6px}}
 @media(orientation:landscape) and (max-height:470px){#mRole{position:relative}#mRole .back{position:absolute;top:0;right:0;width:auto;margin:0;min-height:38px;padding:6px 16px}#codeRow small{font-size:13px;line-height:1.25;padding:6px 10px}#codeIn.pin{min-height:44px;height:46px}}
+[data-full] .fi,[data-full].on .fo{display:none}[data-full].on .fi{display:inline}
+.quick #mFull{flex:0 0 54px;display:grid;place-items:center;padding:0}.quick #mFull[hidden]{display:none}.quick #mFull svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quick #mVoice{flex:1.55;white-space:nowrap;padding-inline:4px}.quick [data-set]{padding-inline:4px}
+@media(orientation:portrait) and (max-width:480px){#hud:has(#bHome:not([hidden])) #pName{display:none}#hud:has(#bHome:not([hidden])) #partner{width:36px;padding:0;justify-content:center}}
+/* milá otázka, když je druhý daleko */
+#dNear{width:min(360px,90vw);text-align:center;padding:16px 22px calc(20px + var(--sb));border-radius:30px 30px 30px 8px;background:linear-gradient(#1b4a48,#143a3d)}#dNear::backdrop{background:rgba(6,20,28,.28)}
+#dNear svg{display:block;width:200px;height:58px;margin:0 auto 4px}#dNear .cesta{fill:none;stroke:#c4f2cd;stroke-opacity:.55;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 9}#dNear .srd{fill:#ff9fb2}#dNear .ja{fill:#8fe36a}#dNear .on{fill:#ff9a4d}#dNear.v .ja{fill:#ff9a4d}#dNear.v .on{fill:#8fe36a}
+#dNear h2{font-size:28px}#dNear p{margin:6px 0 16px;font-size:18px;line-height:1.4}#dNear div{display:grid;gap:9px}#dNear button{width:100%}
+@media(prefers-reduced-motion:no-preference){#dNear[open]{animation:prijd .28s ease-out}#dNear .srd{transform-origin:110px 30px;animation:tluk 1.6s ease-in-out infinite}}@keyframes prijd{from{opacity:0;transform:translateY(14px)}}@keyframes tluk{50%{transform:scale(1.13)}}
+@media(orientation:landscape) and (max-height:470px){#dNear{width:min(430px,80vw)}#dNear svg{width:150px;height:44px}#dNear div{grid-template-columns:1fr 1fr}#dNear p{margin-bottom:12px}}
+@media(orientation:landscape) and (max-height:470px){#emotes{display:grid;grid-template-columns:auto auto;bottom:calc(78px + var(--sb))}#emotes[hidden]{display:none}#emotes button{min-height:42px}}
+#emotes:not([hidden])~#actions #bAct,#emotes:not([hidden])~#actions #bSwitch{visibility:hidden}

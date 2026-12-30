@@ -204,7 +204,7 @@ function finish(root,body,head,f,P,kind){const B0=P.base||0;P.shadow=root.childr
     play(e,t){A.emote=e;A.emoteAt=t},
     update(t,dt,speed,vy=0,turn=0){
       spd=damp(spd,speed,10,dt);const mv=clamp(spd/3),run=clamp((spd-3.2)/2.5),e=t-A.emoteAt,durs={wave:2.2,hug:2.8,heart:2,dance:3.2,sit:1e9,lie:1e9,cheer:1.6,kiss:2.2};
-      if(A.emote&&(e>durs[A.emote]||(speed>.6&&A.emote!=='hug')))A.emote='';const em=A.emote;ph+=dt*(4+spd*1.75);
+      if(A.emote&&(e>durs[A.emote]||(speed>.6&&A.emote!=='hug'&&A.emote!=='kiss')))A.emote='';const em=A.emote;ph+=dt*(4+spd*1.75);
       let by=0,lean=.1*mv+.12*run,rz=0,al=[.12,0,-.35],ar=[.12,0,.35],hx=0,hz=0,sq=1,ry=0;
       const sw=Math.sin(ph);
       if(!P.legs){by=.1+.045*Math.sin(t*2.2)+.05*mv*Math.sin(ph*.8);al[0]+=mv*.7+sw*.12*mv;ar[0]+=mv*.7-sw*.12*mv;rz=.04*Math.sin(t*1.3)}
