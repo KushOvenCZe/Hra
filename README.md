@@ -38,13 +38,15 @@ Po konci příběhu zbývají stále nové společné vzpomínky, spaní a nové
 | `lib/` | Three.js a písma uložené přímo v repozitáři |
 | `archiv-2d/` | původní 2D prototypy a návrh Firebase |
 
-Při větší změně zvyšte v `index.html` číslo `?v=3`, jinak telefony chvíli ukazují starou verzi.
+Při větší změně zvyšte v `index.html` číslo `?v=4`, jinak telefony chvíli ukazují starou verzi.
 
 Hlasy byly vytvořené v ElevenLabs.
 
 ## Online spojení
 
-Telefony si posílají zprávy přes tři veřejné MQTT servery (EMQX, HiveMQ a Eclipse) najednou, stačí když jede jeden.
+Telefony si posílají zprávy přes čtyři veřejné MQTT servery (EMQX, HiveMQ, Eclipse a Mosquitto) najednou, stačí když mají oba společný jeden. Server se počítá, až když se od něj vrátí vlastní zpráva.
+
+Kód světa má deset znaků bez těch, co se pletou (0 a O, 1 a I, 5 a S…), poslední je kontrolní, takže překlep hra pozná. Starší dvanáctimístné kódy platí dál. Kdo je v lese 4 s sám, tomu hra zkusí najít protějšek i v ostatních světech, které telefon založil nebo navštívil. Tím se spojí i dvojice, která si kódy prohodila. Po 12 s se ukáže okno s kódem k porovnání.
 Obsah je zašifrovaný klíčem odvozeným z kódu světa, takže server vidí jen nečitelná data.
 Kdo má kód, ten se do světa dostane, proto ho neposílejte nikomu dalšímu.
 Postup je uložený v obou zařízeních a při každém setkání se sloučí. Veřejné servery nic nezaručují,

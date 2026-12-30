@@ -56,7 +56,7 @@ h1,h2,h3{font-family:Almendra,serif;font-weight:700;line-height:1.1;text-wrap:ba
 #tools button,#actions button{padding:0;width:48px;height:48px;border-radius:50%;position:relative;display:grid;place-items:center}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #unread{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:10px;background:var(--rust);color:#2a1408;font:700 13px/20px Alegreya;padding:0 5px}
-#partner{position:absolute;right:calc(12px + var(--sr));top:calc(68px + var(--st));display:flex;align-items:center;gap:8px;font-size:15px;background:rgba(15,42,48,.62);padding:3px 11px;white-space:nowrap;border-radius:12px;pointer-events:none}
+#partner{position:absolute;right:calc(12px + var(--sr));top:calc(68px + var(--st));display:flex;align-items:center;gap:8px;font-size:15px;background:rgba(15,42,48,.62);padding:3px 11px;white-space:nowrap;border-radius:12px;min-height:0;color:inherit;font-family:inherit;font-weight:400}#partner b{font-weight:700}#partner::after{content:"";position:absolute;inset:-8px}#partner.on{pointer-events:none}#partner.wait i{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
 #partner i{width:9px;height:9px;border-radius:50%;background:#8b9aa0}#partner.on i{background:var(--clover)}#partner.wait i{background:var(--moon)}
 /* ovládání */
 #stick{position:absolute;left:calc(84px + var(--sl));top:calc(100% - 92px - var(--sb));width:116px;height:116px;margin:-58px;border-radius:50%;border:2px solid rgba(238,250,240,.35);background:rgba(15,42,48,.25);pointer-events:none!important;opacity:.65}
@@ -105,7 +105,8 @@ label{display:block}input{width:100%;background:rgba(238,250,240,.95);color:#123
 #codeIn{font-weight:700;letter-spacing:.06em;font-size:21px;margin-top:4px}
 .err{color:#ffd0b4;font-weight:700;margin-top:6px}
 #mInvite p{background:rgba(15,42,48,.75);padding:10px 14px;border-radius:14px}
-#invCode{margin-top:auto;font:700 28px Alegreya;letter-spacing:.05em;text-align:center;color:var(--moon);padding:8px;background:rgba(15,42,48,.7);border-radius:14px;-webkit-user-select:text;user-select:text}
+#dWait output{display:block;margin:12px 0}#dWait p{font-size:17px;line-height:1.35}#wNet{color:#e8c9a0}#wNet.ok{color:#a9e7b6}#dWait button{width:100%}#dWait header button{width:auto}#wNet{margin:0 0 14px}#wForm{margin-top:20px;padding-top:16px;border-top:1px solid rgba(196,242,205,.18);display:grid;gap:10px}#wForm input{display:block;width:100%;margin-top:6px;text-transform:uppercase}
+#invCode{margin-top:auto}#invCode,#dWait output{font:700 34px Alegreya;font-variant-numeric:lining-nums;letter-spacing:.05em;text-align:center;color:var(--moon);padding:8px;background:rgba(15,42,48,.7);border-radius:14px;-webkit-user-select:text;user-select:text}
 #mInvite .btns{margin-top:10px}
 #load{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:700 26px Almendra}
 @media(orientation:landscape){#menu{background:linear-gradient(90deg,rgba(10,28,40,.84),rgba(10,28,40,.5) 40%,transparent 66%)}.sheet{margin:0;max-width:min(450px,48vw);justify-content:center}.btns,#mRole .roles,#invCode{margin-top:20px}h1{font-size:clamp(46px,8vw,92px)}}

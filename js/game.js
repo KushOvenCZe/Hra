@@ -12,7 +12,7 @@ import {Animals,KINDS,SEATS,picnic} from './critters.js';
 import {path,navReset} from './nav.js';
 import {CHAPTERS,NAMES,ACC,LAST,DEDIC,GOLD,wish,need} from './story.js';
 import {Store} from './store.js';
-import {Net,newCode,cleanCode} from './net.js';
+import {Net,newCode,cleanCode,codeError} from './net.js';
 import {input,initInput,readMove} from './input.js';
 import {initAudio,sound,setSound,setMusicMood,setRain,duck,setAmb,bellNote} from './audio.js';
 import {voice,speak as say1,stop as hush,unlock} from './voice.js';
@@ -304,7 +304,7 @@ let netDirty=false,lastP=0,lastS=0,sPend=false;const joinT=Date.now();
 function sendPresence(force){if(!S.net?.online)return;const t=performance.now(),A=me(),mv=A.sp>.05||A.air>0,gap=netDirty||force?70:mv?105:1100;if(t-lastP<gap)return;lastP=t;netDirty=false;S.net.send('p',{r:S.me,x:+A.x.toFixed(2),z:+A.z.toFixed(2),y:+angDiff(0,A.ry).toFixed(2),a:+A.air.toFixed(2),e:S.lastE||'',en:emoteN,si:ch[S.me].emote==='sit'?1:ch[S.me].emote==='lie'?2:0,h:carrying?1:0,j:joinT,f:S.film?1:0,g:S.store.digest()},S.me+'p')}
 function sendState(now){if(!S.net)return;sPend=true;if(now)lastS=0}
 function netTick(){if(S.mode!=='online'||!S.net)return;const si=ch[S.me].emote==='sit'||ch[S.me].emote==='lie';if(si!==S.wasSit){S.wasSit=si;netDirty=true}sendPresence();const t=performance.now();if(sPend&&S.net.online&&t-lastS>700){lastS=t;sPend=false;S.net.send('s',{r:S.me,st:S.store.json()},S.me+'s',true)}
-  if(S.peer.on&&t-S.peer.last>7500)peerGone()}
+  if(S.peer.on&&t-S.peer.last>7500)peerGone();if(t-(S.aT||0)>500){S.aT=t;aloneTick()}}
 function peerGone(){S.peer.on=false;S.peer.buf=[];S.peer.grab=false;ch[other()].root.visible=false;toast(NAMES[other()]+' se na chvíli vzdálil'+(other()==='v'?'a':'')+'.');S.hudDirty=true}
 const fin=(v,m=200)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<m;
 function onNet(o){
@@ -391,8 +391,24 @@ function openSettings(){unlock();const B=$('#settings');B.replaceChildren();cons
   B.append(el('p','',touch?'Levým palcem chodíš, tahem vpravo se rozhlížíš. Ťuknutím na zem tam dojdeš sám.':'WASD nebo šipky chůze, mezerník skok, E akce, myš pohled. Kliknutím na zem tam dojdeš sám.'),el('p','','Hlasy vznikly v ElevenLabs.'));if(!$('#dSet').open)$('#dSet').showModal()}
 
 /* ---------- Start hry ---------- */
-function start(mode,role,code){initAudio();unlock();setSound(opt.sound);S.mode=mode;S.me=role;S.code=code||'';S.store=new Store((mode==='local'?'spolu':code)+'.2');S.store.onChange=()=>{sendState();refresh()};
-  if(mode==='online'){LS.set('world',{code,role});history.replaceState(null,'',location.pathname+location.search+'#svet='+code+'&za='+role);S.net=new Net(code,{msg:onNet,state:()=>{S.hudDirty=true;if(S.net.online){sendState(true);sendPresence(true)}}});sendState(true)}
+const openStore=slot=>{S.store=new Store(slot+'.2');S.store.onChange=()=>{sendState();refresh()}};
+// světy, které tenhle telefon založil nebo navštívil; když si dva vymění kódy, najdou se přes ně
+const remember=c=>LS.set('worlds',[c,...LS.get('worlds',[]).filter(x=>x!==c)].slice(0,4));
+function connect(){const code=S.code;LS.set('world',{code,role:S.me});remember(code);history.replaceState(null,'',location.pathname+location.search+'#svet='+code+'&za='+S.me);
+  const n=S.net=new Net(code,{msg:o=>{if(S.net===n)onNet(o)},state:()=>{if(S.net!==n)return;S.hudDirty=true;if(n.online){sendState(true);sendPresence(true)}}});sendState(true)}
+function joinWorld(code){if(code===S.code)return;const old=S.net,st=S.store;stopWatch();old?.send('bye',{r:S.me},S.me+'p');setTimeout(()=>old?.close(),400);S.net=null;st.flush();Object.assign(S.peer,{on:false,id:null,buf:[],grab:false});ch[other()].root.visible=false;
+  S.code=code;S.synced=false;openStore(code);S.store.merge(st.json(),true);S.store.flush();connect();S.alone=performance.now();S.waited=false;refresh(true);drawWait()}
+function stopWatch(){S.watch?.close();S.watch=null;clearTimeout(S.foundT);S.foundT=0}
+// chvíli sám → podívej se, jestli protějšek nečeká v jiném z mých světů; při prohozených kódech ustoupí ten s „větším“ kódem
+function aloneTick(){if(S.mode!=='online'||!S.net)return;const t=performance.now();if(S.peer.on){S.alone=t;S.met=true;if(S.watch)stopWatch();if($('#dWait').open)$('#dWait').close();return}
+  if(!S.net.online)return;const w=t-S.alone;if(w>4000&&!S.watch){const c=LS.get('worlds',[]).filter(x=>x!==S.code&&cleanCode(x));if(c.length){const code=c[(S.wi=(S.wi|0))%c.length];S.wT=t;S.watch=new Net(code,{state(){},msg:o=>{if(o.k!=='p'||S.peer.on||S.foundT||S.code===code)return;const go=()=>{if(!S.peer.on&&S.code!==code){toast('Našli jste se v druhém světě. Přecházím tam.');joinWorld(code)}};S.foundT=setTimeout(go,code<S.code?50:6000)}})}}
+  if(S.watch&&!S.foundT&&t-S.wT>15000){stopWatch();S.wi++}
+  if(w>12000&&!S.waited&&!S.met&&!S.film&&!S.night&&!document.querySelector('dialog[open]')){S.waited=true;openWait()}
+  if($('#dWait').open)drawWait()}
+function drawWait(){put('#wName','Čekáš na '+ACC[other()]);put('#wCode',S.code);const i=S.net?.info||{ok:0,all:0};put('#wNet',i.ok?`Tvůj telefon je připojený (${i.ok} ze ${i.all} serverů).`:S.net?.online?'Ověřuji spojení…':'Tvůj telefon se zatím nepřipojil. Zkontroluj internet.');$('#wNet').className=i.ok?'ok':''}
+function openWait(){drawWait();$('#wIn').value='';$('#wErr').hidden=true;if(!$('#dWait').open)$('#dWait').showModal()}
+function start(mode,role,code){initAudio();unlock();setSound(opt.sound);S.mode=mode;S.me=role;S.code=code||'';openStore(mode==='local'?'spolu':code);
+  if(mode==='online'){connect();S.alone=performance.now()}
   const c=chapterNow(),p=CHAPTERS[c].spawn;for(const r of['z','v']){const b=body[r],s=r==='z'?-1:1;const q=p||(mode==='local'?[role==='z'?-40+s:40+s,20]:r==='z'?[-40,20]:[40,20]);b.x=q[0]+(p?s:0);b.z=q[1];b.gy=null;b.ry=Math.atan2(-b.x,-b.z)}
   T.setBridge(doneId('k5c'));navReset();ch[other()].root.visible=mode==='local';input.yaw=me().ry+Math.PI;camSnap=true;S.playing=true;S.stage=boyStage();
   document.body.classList.remove('in-menu');$('#menu').hidden=true;$('#hud').hidden=false;input.enabled=true;cur={key:'',ch:-1,quests:[]};refresh(true);renderLog();S.snapMood=true;
@@ -405,14 +421,15 @@ function menu(){const show=id=>{for(const s of['mHome','mRole','mInvite'])$('#'+
   const role=(k,code='')=>{pend={kind:k,code};$('#codeRow').hidden=k!=='join';$('#codeErr').hidden=true;$('#codeIn').value=code;document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('sel',!!code&&b.dataset.role===hr));show('mRole')};
   for(const b of document.querySelectorAll('[data-set]'))b.onclick=openSettings;const vt=()=>{const b=$('#mVoice');b.textContent='Vypravěč: '+(opt.voice?'zapnutý':'vypnutý');b.setAttribute('aria-pressed',opt.voice)};vt();S.vt=vt;$('#mVoice').onclick=()=>{opt.voice=!opt.voice;voice.on=opt.voice;saveOpt();vt();unlock();if(opt.voice)say1('k1e-1','Ahoj. Ty mě… ty mě vidíš?','z');else hush()};
   $('#mNew').onclick=()=>role('new');$('#mJoin').onclick=()=>role('join');$('#mLocal').onclick=()=>role('local');document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('mHome'));
-  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{const r=b.dataset.role;if(pend.kind==='local')return start('local',r);if(pend.kind==='join'){const v=$('#codeIn').value,c=cleanCode((/svet=([\w-]+)/.exec(v)||[])[1]||v);if(!c){$('#codeErr').textContent='Kód má dvanáct znaků, třeba ABCD-EFGH-JKMN.';$('#codeErr').hidden=false;$('#codeIn').focus();return}return start('online',r,c)}
-    S.code=newCode();S.me=r;$('#invCode').textContent=S.code;show('mInvite')});
+  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{const r=b.dataset.role;if(pend.kind==='local')return start('local',r);if(pend.kind==='join'){const v=$('#codeIn').value,c=cleanCode((/svet=([\w-]+)/.exec(v)||[])[1]||v);if(!c){$('#codeErr').textContent=codeError(v);$('#codeErr').hidden=false;$('#codeIn').focus();return}return start('online',r,c)}
+    S.code=newCode();remember(S.code);S.me=r;$('#invCode').textContent=S.code;show('mInvite')});
+  addEventListener('hashchange',()=>{if(!S.playing)location.reload()});
   $('#invShare').onclick=share;$('#invGo').onclick=()=>start('online',S.me,S.code);
   if(hc&&!(w&&cleanCode(w.code)===hc))role('join',hc)}
 function bind(){initInput(canvas,$('#stick'),$('#knob'));
   $('#bAct').onclick=()=>{input.act=true};$('#bJump').onpointerdown=e=>{e.preventDefault();input.jump=true};$('#bJump').onclick=e=>{if(e.detail===0)input.jump=true};$('#beat').onpointerdown=e=>{e.preventDefault();beatTap()};
   $('#bEmote').onclick=()=>{$('#emotes').hidden=!$('#emotes').hidden};document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{$('#emotes').hidden=true;emote(b.dataset.e)});
-  $('#bSwitch').onclick=()=>switchRole(other());$('#fnext').onclick=nextPage;$('#fvoice').onclick=()=>{opt.voice=voice.on=!opt.voice;saveOpt();if(S.film)showPage();if(!opt.voice)hush()};$('#bBook').onclick=openBook;$('#bPhoto').onclick=takePhoto;$('#bHome').onclick=openDecor;$('#qrow').onclick=()=>{qShow(!qOpen);sound('ui')};$('#qgo').onclick=()=>{if(go)go=null;else guide();S.hudDirty=true};$('#tip').onclick=hideTip;input.onTap=tapAt;$('#bMenu').onclick=openSettings;
+  $('#bSwitch').onclick=()=>switchRole(other());$('#fnext').onclick=nextPage;$('#fvoice').onclick=()=>{opt.voice=voice.on=!opt.voice;saveOpt();if(S.film)showPage();if(!opt.voice)hush()};$('#bBook').onclick=openBook;$('#bPhoto').onclick=takePhoto;$('#bHome').onclick=openDecor;$('#qrow').onclick=()=>{qShow(!qOpen);sound('ui')};$('#qgo').onclick=()=>{if(go)go=null;else guide();S.hudDirty=true};$('#tip').onclick=hideTip;input.onTap=tapAt;$('#partner').onclick=()=>{if(!S.peer.on)openWait()};$('#wShare').onclick=share;$('#wForm').onsubmit=e=>{e.preventDefault();const v=$('#wIn').value,c=cleanCode((/svet=([\w-]+)/.exec(v)||[])[1]||v);if(!c||c===S.code){$('#wErr').textContent=c?'V tomhle světě už jsi.':codeError(v);$('#wErr').hidden=false;return}$('#wErr').hidden=true;$('#dWait').close();joinWorld(c);toast('Přecházíš do světa '+c+'.')};$('#bMenu').onclick=openSettings;
   $('#bChat').onclick=()=>{unread=0;$('#unread').hidden=true;renderLog();$('#dChat').showModal();$('#log').scrollTop=1e6};
   $('#chatForm').onsubmit=e=>{e.preventDefault();const i=$('#chatIn'),x=i.value.trim();if(!x)return;i.value='';S.store.say(S.me,x);bub[S.me]={x,t:time+4+x.length*.06};renderLog();sendState(true);if(!touch)return;$('#dChat').close()};
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>input.reset())});
