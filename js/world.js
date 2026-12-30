@@ -4,7 +4,7 @@ import {rng,noise,fbm,lerp,smooth,clamp,damp} from './util.js';
 import {height,ground,Z,R,WATER,pathD,riverD,lakeD,PATHS,addCol,isFree,world as W} from './terrain.js';
 const C=h=>new THREE.Color(h), V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const U={time:{value:0},wind:{value:1},fogColor:{value:C(0)},fogNear:{value:30},fogFar:{value:130},sunCol:{value:C(0xffffff)},amb:{value:C(0xffffff)},sunDir:{value:V(0,1,0)},
-  center:{value:V(0,0,0)},p1:{value:V(0,-99,0)},p2:{value:V(0,-99,0)},top:{value:C(0)},hor:{value:C(0)},stars:{value:0},aurora:{value:0},cloud:{value:.3},hm:{value:null}};
+  center:{value:V(0,0,0)},p1:{value:V(0,-99,0)},p2:{value:V(0,-99,0)},par:{value:V(999,999,0)},top:{value:C(0)},hor:{value:C(0)},stars:{value:0},aurora:{value:0},cloud:{value:.3},hm:{value:null}};
 export const lambert=(o={})=>new THREE.MeshLambertMaterial(o);
 export const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,metalness:0,...o});
 
@@ -107,12 +107,12 @@ export function buildWorld(scene,quality){
   const gg=new THREE.InstancedBufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(blade,3));gg.setAttribute('k',new THREE.Float32BufferAttribute(bk,1));gg.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(blade.length).map((_,i)=>i%3===1?1:0),3));
   const off=new Float32Array(counts[2]*4);for(let i=0;i<off.length;i++)off[i]=q();
   gg.setAttribute('o',new THREE.InstancedBufferAttribute(off,4));const uS={value:SS[quality]};gg.instanceCount=counts[quality];
-  const gm=lambert({side:THREE.DoubleSide});gm.onBeforeCompile=o=>{Object.assign(o.uniforms,{uTime:U.time,uWind:U.wind,uC:U.center,p1:U.p1,p2:U.p2,uHM:U.hm,uGM:{value:gmTex},uS,ST:{value:ST}});
-    o.vertexShader='attribute float k;attribute vec4 o;uniform float uTime,uWind,uS,ST;uniform vec3 uC,p1,p2;uniform sampler2D uHM,uGM;varying float vK,vR;varying vec3 vAlb;\n'+o.vertexShader
+  const gm=lambert({side:THREE.DoubleSide});gm.onBeforeCompile=o=>{Object.assign(o.uniforms,{uTime:U.time,uWind:U.wind,uC:U.center,p1:U.p1,p2:U.p2,uPar:U.par,uHM:U.hm,uGM:{value:gmTex},uS,ST:{value:ST}});
+    o.vertexShader='attribute float k;attribute vec4 o;uniform float uTime,uWind,uS,ST;uniform vec3 uC,p1,p2,uPar;uniform sampler2D uHM,uGM;varying float vK,vR;varying vec3 vAlb;\n'+o.vertexShader
      .replace('#include <beginnormal_vertex>',`vec2 oo=o.xy*uS;vec2 gw=oo+floor((uC.xz-uS*.5-oo)/uS+1.)*uS;vec4 gh4=texture2D(uHM,gw/ST+.5);
       float hx=texture2D(uHM,(gw+vec2(.9,0.))/ST+.5).r-texture2D(uHM,(gw-vec2(.9,0.))/ST+.5).r,hz=texture2D(uHM,(gw+vec2(0.,.9))/ST+.5).r-texture2D(uHM,(gw-vec2(0.,.9))/ST+.5).r;
       vec3 objectNormal=normalize(vec3(-hx/1.8,1.,-hz/1.8));`)
-     .replace('#include <begin_vertex>',`float dd=distance(gw,uC.xz)/uS;float ed=1.-smoothstep(.24,.47,dd+(o.w-.5)*.12);float sc=(.55+o.w*.6)*smoothstep(.25,.95,gh4.g)*ed*smoothstep(.6,3.2,distance(cameraPosition,vec3(gw.x,gh4.r,gw.y)));
+     .replace('#include <begin_vertex>',`float dd=distance(gw,uC.xz)/uS;float ed=1.-smoothstep(.24,.47,dd+(o.w-.5)*.12);float sc=(.55+o.w*.6)*smoothstep(.25,.95,gh4.g)*ed*smoothstep(.6,3.2,distance(cameraPosition,vec3(gw.x,gh4.r,gw.y)))*smoothstep(uPar.z,uPar.z+.35,distance(gw,uPar.xy)+(uPar.z>0.?0.:9.));
       float an=o.z*6.283,cs=cos(an),sn=sin(an);vec3 gp=position;gp.xz=mat2(cs,sn,-sn,cs)*gp.xz*(1.+dd*1.6);gp.y*=sc*.36;gp.xz*=.6+.5*sc;
       float gu=sin(gw.x*.22+uTime*1.2)*cos(gw.y*.18+uTime*.8);float bn=k*k*(.035+.06*gu)*uWind*sc;gp.x+=bn+sin(uTime*2.6+an*3.)*.008*k*uWind;gp.z+=bn*.6;
       vec3 transformed=vec3(gw.x,gh4.r-.015,gw.y)+gp;
@@ -121,7 +121,7 @@ export function buildWorld(scene,quality){
       if(sc<.06)transformed.y-=40.;vK=k;vR=o.w;vAlb=texture2D(uGM,gw/ST+.5).rgb;`);
     o.fragmentShader='varying float vK,vR;varying vec3 vAlb;\n'+o.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vAlb*mix(.84,1.34,vK*vK)*mix(vec3(1.),vec3(1.1,1.03,.82),vR*vK*.8);')
      .replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;',''))};
-  gm.customProgramCacheKey=()=>'grass2';
+  gm.customProgramCacheKey=()=>'grass3';
   const grass=new THREE.Mesh(gg,gm);grass.frustumCulled=false;grass.receiveShadow=true;scene.add(grass);T.grassMesh=grass;T.grass=n=>{gg.instanceCount=counts[n];uS.value=SS[n]};
   /* voda */
   const wg=new THREE.PlaneGeometry(170,170,1,1);wg.rotateX(-Math.PI/2);
@@ -185,7 +185,7 @@ export function buildWorld(scene,quality){
     l.forEach(([x,z,d],i)=>{const s=.85+q()*.55+(d>R?.35:0);dm.position.set(x,height(x,z)-.1,z);dm.rotation.set(0,q()*6.28,0);dm.scale.set(s,s*(.92+q()*.2),s);dm.updateMatrix();a.setMatrixAt(i,dm.matrix);b.setMatrixAt(i,dm.matrix);b.setColorAt(i,C(tint[q()*tint.length|0]));if(d<R+1)addCol(x,z,.5*s)});
     a.castShadow=b.castShadow=true;a.receiveShadow=true;a.frustumCulled=b.frustumCulled=false;scene.add(a,b)});
   /* kameny, houby, květiny, kapradí */
-  const inst=(g,m,list,sh=true)=>{const o=new THREE.InstancedMesh(g,m,list.length);list.forEach((s,i)=>{dm.position.set(s.x,s.y??height(s.x,s.z),s.z);dm.rotation.set(s.rx||0,s.ry||0,s.rz||0);dm.scale.setScalar(s.s||1);if(s.sy)dm.scale.y=s.sy;dm.updateMatrix();o.setMatrixAt(i,dm.matrix);if(s.c)o.setColorAt(i,C(s.c))});o.castShadow=sh;o.receiveShadow=true;o.frustumCulled=false;scene.add(o);return o};
+  const inst=(g,m,list,sh=true)=>{const o=new THREE.InstancedMesh(g,m,list.length);list.forEach((s,i)=>{dm.position.set(s.x,s.y??height(s.x,s.z),s.z);dm.rotation.set(s.rx||0,s.ry||0,s.rz||0);dm.scale.setScalar(Math.hypot(s.x-Z.wedding.x,s.z-Z.wedding.z-9.5)<4.7?.0001:s.s||1);if(s.sy)dm.scale.y=s.sy;dm.updateMatrix();o.setMatrixAt(i,dm.matrix);if(s.c)o.setColorAt(i,C(s.c))});o.castShadow=sh;o.receiveShadow=true;o.frustumCulled=false;scene.add(o);return o};
   const place=(n,f)=>{const l=[];let t=0;while(l.length<n&&t++<n*12){const a=q()*6.283,d=Math.sqrt(q())*(R+2),x=Math.cos(a)*d,z=Math.sin(a)*d;if(height(x,z)<.05)continue;const s=f(x,z);if(s)l.push({x,z,...s})}return l};
   const rk=new THREE.IcosahedronGeometry(1,2),rp=rk.attributes.position;for(let i=0;i<rp.count;i++){const x=rp.getX(i),y=rp.getY(i),z=rp.getZ(i),f=.72+.5*fbm(x*1.3+5,y*1.3+z*1.7+5);rp.setXYZ(i,x*f*1.15,y*f*.8,z*f)}rk.computeVertexNormals();
   paint(rk,(c,x,y,z,ny)=>c.set(0x8d95a0).multiplyScalar(.75+.4*noise(x*4+9,z*4+y*4+9)).lerp(C(0x6fa654),smooth(.45,.85,ny)*.8));

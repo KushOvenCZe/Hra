@@ -25,7 +25,7 @@ export function duck(v){if(!ac)return;const g=duckG.gain,t=ac.currentTime;g.canc
 
 /* ---------- hudba ---------- */
 // délka kousku bez dozvuku v sekundách (4 takty po 6 dobách); dozvuk se překrývá s dalším kouskem
-const LEN={dusk:.62*24,sunset:.56*24,gold:.52*24,storm:.74*24,night:.68*24,dawn:.54*24,day:.52*24},PARTS=6;
+const LEN={svatba:.44*24,dusk:.62*24,sunset:.56*24,gold:.52*24,storm:.74*24,night:.68*24,dawn:.54*24,day:.52*24},PARTS=6;
 let grp=null,files=new Map,busy=false,want='',wantT=0;
 function fade(d){if(!grp)return;const g=grp;grp=null;const t=ac.currentTime;g.g.gain.setTargetAtTime(0,t,d/3);for(const s of g.src)try{s.stop(t+d*1.6)}catch{}setTimeout(()=>g.g.disconnect(),d*2000+500)}
 async function part(m,i){const k=m+'-'+i;let a=files.get(k);if(!a){const r=await fetch('hudba/'+k+'.mp3');if(!r.ok)throw 0;a=await r.arrayBuffer();if(files.size>17)files.delete(files.keys().next().value);files.set(k,a)}return ac.decodeAudioData(a.slice(0))}
@@ -50,7 +50,7 @@ export function clip(url,onend,onfail){if(!ac)return null;wake();let src=null,g=
 
 /* ---------- zvuky míst ---------- */
 // nahrávky ze zvuky/ (jen ty, které jsou v seznam.json); smyčky se načtou, až když k nim hráč poprvé dojde
-const LOOPS={krb:.14,lampa:.12,ptaci:.22,jezero:.13,potok:.13},SHOTS={sova:.26,pusa:.4,tom:.3};let places=new Set;const pl={},sb=new Map;
+const LOOPS={krb:.14,lampa:.12,ptaci:.22,jezero:.13,potok:.13},SHOTS={sova:.26,pusa:.4,tom:.3,potlesk:.34};let places=new Set;const pl={},sb=new Map;
 fetch('zvuky/seznam.json'+new URL(import.meta.url).search).then(r=>r.ok?r.json():[]).then(l=>{places=new Set(l)}).catch(()=>{});
 const load=k=>{let p=sb.get(k);if(!p){p=fetch('zvuky/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b));p.catch(()=>setTimeout(()=>sb.delete(k),20000));sb.set(k,p)}return p};
 export function setNear(o){if(!ac||ac.state!=='running')return;if(places.has('pusa')&&!sb.has('pusa'))load('pusa');for(const k in LOOPS){if(!places.has(k))continue;const v=sfxOn?o[k]||0:0,p=pl[k];
@@ -80,6 +80,8 @@ export function sound(n){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.
   if(n==='step')tone(mtof([67,69,72,74][combo++%4]),t,.4,{g:.12});
   if(n==='miss')tone(200,t,.12,{g:.05,type:'triangle',wet:0});
   if(n==='msg'){tone(mtof(81),t,.25,{g:.07});tone(mtof(86),t+.09,.35,{g:.07})}
+  if(n==='zvony')for(let i=0;i<10;i++){const f=mtof([72,67,69,64][i%4]);for(const[m,g,d]of[[1,.05,2.6],[2,.03,1.7],[2.41,.018,1.2],[3.01,.012,.8],[.5,.03,3]])tone(f*m,t+i*.46,d,{g:g*(1-i*.05),wet:.7})}
+  if(n==='ohnostroj'){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseB;f.type='lowpass';f.frequency.setValueAtTime(420,t+.25);f.frequency.exponentialRampToValueAtTime(70,t+1.3);g.gain.setValueAtTime(0,t+.25);g.gain.linearRampToValueAtTime(.11,t+.27);g.gain.exponentialRampToValueAtTime(.001,t+1.4);s.connect(f).connect(g).connect(sfx);s.onended=()=>g.disconnect();s.start(t+.25);s.stop(t+1.5);for(let i=0;i<7;i++)tone(2100+Math.random()*1900,t+.4+Math.random()*.7,.07,{g:.007,wet:.6})}
   if(n==='giggle')for(let i=0;i<5;i++)tone((620+Math.random()*260),t+i*.11,.09,{g:.07,slide:900+Math.random()*200,wet:.3});
   if(n==='bark'&&places.has('tom')){ambShot('tom',1,.97+Math.random()*.06);return}
   if(n==='bark')for(let i=0;i<2;i++){tone(330*R,t+i*.24,.13,{type:'sawtooth',g:.09,slide:170,wet:.15});tone(210,t+i*.24,.12,{type:'square',g:.04,slide:120,wet:0})}

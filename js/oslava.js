@@ -1,0 +1,68 @@
+// Svatební sláva: výzdoba louky, hosté navíc, konfety, balónky a ohňostroj
+import * as THREE from 'three';
+import {merge,col,at,lambert,heartShape,U} from './world.js';
+import {KINDS} from './critters.js';
+import {rng,clamp} from './util.js';
+import {Z,height,blocked,addCol,world} from './terrain.js';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),W=Z.wedding,DX=W.x,DZ=W.z+9.5,R=4.5;
+const PASTEL=[0xf6a5bf,0xffe08a,0xffffff,0xa8e6b8,0xffc48a,0xc9b6ff],PARTY=[0xff6f91,0xffd34a,0xffffff,0x7fe08a,0xffa24d,0x9fd4ff];
+const M=new THREE.Matrix4,Qn=new THREE.Quaternion,E=new THREE.Euler,P0=V(0,0,0),S1=V(1,1,1),C=new THREE.Color;
+export class Oslava{
+  constructor(scene){this.g=new THREE.Group();this.g.visible=false;scene.add(this.g);this.built=false;this.cols=[];this.on=false;
+    // konfety a okvětní lístky
+    const N=this.N=420;this.c=new THREE.InstancedMesh(new THREE.PlaneGeometry(.17,.11),new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:0xffffff,emissiveIntensity:.16}),N);this.c.frustumCulled=false;this.c.visible=false;scene.add(this.c);
+    this.p=Array.from({length:N},()=>({on:false,p:V(0,0,0),v:V(0,0,0),r:V(0,0,0),w:V(0,0,0),t:0}));this.i=0;this.live=0;for(let i=0;i<N;i++)this.c.setColorAt(i,C.set(0xffffff));this.rainT=0;
+    // ohňostroj
+    const F=this.F=560,g=new THREE.BufferGeometry();this.fp=new Float32Array(F*3);this.fc=new Float32Array(F*3);g.setAttribute('position',new THREE.BufferAttribute(this.fp,3));g.setAttribute('color',new THREE.BufferAttribute(this.fc,3));
+    const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.35,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
+    this.f=new THREE.Points(g,new THREE.PointsMaterial({size:1.25,map:new THREE.CanvasTexture(cv),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));this.f.frustumCulled=false;this.f.visible=false;scene.add(this.f);
+    this.fs=Array.from({length:F},()=>({t:9,d:1,v:V(0,0,0),c:new THREE.Color}));this.fi=0;this.fl=0;this.fy=0;this.up=0}
+  col(x,z,r){const c=addCol(x,z,r);c.soft=true;this.cols.push([c,r])}
+  build(){if(this.built)return;this.built=true;const g=this.g,q=rng('svatba'),l=[],lam=()=>lambert({vertexColors:true}),mesh=(a,m=lam())=>{const o=new THREE.Mesh(merge(a),m);g.add(o);return o};
+    // taneční parket kopíruje terén, uprostřed má srdce
+    const disc=new THREE.CircleGeometry(R,56).rotateX(-Math.PI/2),fl=[];for(let ring=0;ring<6;ring++){const a=new THREE.RingGeometry(ring*R/6,(ring+1)*R/6,48,2).rotateX(-Math.PI/2);fl.push(col(a,ring===5?0xe8bf62:ring%2?0xf8dfe4:0xfff6ea))}
+    const hs=new THREE.ShapeGeometry(heartShape(1.05),18).rotateX(-Math.PI/2);fl.push(col(hs.translate(0,.012,.66),0xf08aa7));disc.dispose();
+    const floor=merge(fl),p=floor.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+DX,z=p.getZ(i)+DZ;p.setXYZ(i,x,height(x,z)+.045+p.getY(i),z)}floor.computeVertexNormals();const fm=new THREE.Mesh(floor,lam());fm.receiveShadow=true;g.add(fm);
+    // sloupky, světýlka a praporky
+    const PO=[[-4.7,-3.2],[4.7,-3.2],[-4.9,2.4],[4.9,2.4],[-5.6,8],[5.6,8],[-3.6,14.6],[3.6,14.6]].map(([x,z])=>{const X=W.x+x,Zz=W.z+z,y=height(X,Zz);l.push(col(new THREE.CylinderGeometry(.06,.09,5.1,8).translate(X,y+2.55,Zz),0xfdf6ea),col(new THREE.SphereGeometry(.13,10,8).translate(X,y+5.15,Zz),0xf0c65a));for(let k=0;k<9;k++)l.push(col(new THREE.IcosahedronGeometry(.1+.03*(k%3),1).translate(X+Math.sin(k*2.4)*.13,y+.2+k*.09,Zz+Math.cos(k*2.4)*.13),[0xf6b5c8,0xffffff,0x86c977,0xf08aa7][k%4]));if(!blocked(X,Zz))this.col(X,Zz,.14);return V(X,y+5.05,Zz)});
+    const bulbs=[],rope=[],fla=[],T=(a,b,sag,n,flag)=>{const pt=t=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-Math.sin(t*Math.PI)*sag,a.z+(b.z-a.z)*t);rope.push(col(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:9},(_,i)=>pt(i/8))),18,.014,4),0x6b5a50));
+      const ry=Math.atan2(b.x-a.x,b.z-a.z)+Math.PI/2;for(let i=1;i<n;i++){const o=pt(i/n);if(flag){const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.Float32BufferAttribute([-.17,0,0,.17,0,0,0,-.36,0],3));s.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3));s.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,.5,1],2));fla.push(col(s.rotateY(ry).translate(o.x,o.y,o.z),PASTEL[i%6]))}else bulbs.push(new THREE.SphereGeometry(.075,8,6).translate(o.x,o.y-.07,o.z))}};
+    T(PO[0],PO[2],.5,9,1);T(PO[1],PO[3],.5,9,1);T(PO[2],PO[4],.5,9,1);T(PO[3],PO[5],.5,9,1);T(PO[4],PO[6],.5,9,1);T(PO[5],PO[7],.5,9,1);T(PO[6],PO[7],.55,10,1);
+    T(PO[0],PO[1],.75,14);T(PO[2],PO[3],.75,14);T(PO[2],PO[5],.9,16);T(PO[3],PO[4],.9,16);T(PO[4],PO[7],.9,14);T(PO[5],PO[6],.9,14);
+    mesh(rope);const fmesh=new THREE.Mesh(merge(fla),lambert({vertexColors:true,side:THREE.DoubleSide}));g.add(fmesh);this.bm=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc86a,emissiveIntensity:2});g.add(new THREE.Mesh(merge(bulbs),this.bm));
+    // okvětní lístky na uličce
+    const pet=[];for(let i=0;i<170;i++){const x=W.x+(q()-.5)*2.1,z=W.z-3+q()*8.6;pet.push(col(new THREE.CircleGeometry(.045+q()*.035,5).rotateX(-Math.PI/2+.3*(q()-.5)).rotateY(q()*6).translate(x,height(x,z)+.075+q()*.01,z),[0xf6a5bf,0xffd3df,0xffffff,0xf08aa7][i%4]))}g.add(new THREE.Mesh(merge(pet),lambert({vertexColors:true,side:THREE.DoubleSide})));
+    // dort pro celý les
+    {const X=W.x+6.4,Zz=W.z+4.6,y=height(X,Zz),K=(r,h,Y,c)=>l.push(col(new THREE.CylinderGeometry(r,r,h,26).translate(X,y+Y,Zz),c));K(.85,.07,.78,0xfdf6ea);K(.8,.72,.4,0xf3d9de);K(.6,.36,1,0xfffaf2);K(.44,.34,1.35,0xffe9ee);K(.29,.32,1.68,0xfffaf2);
+      for(const[r,Y,n]of[[.6,.84,18],[.44,1.2,14],[.29,1.54,10]])for(let i=0;i<n;i++){const a=i/n*6.283;l.push(col(new THREE.IcosahedronGeometry(.055,1).translate(X+Math.cos(a)*r,y+Y,Zz+Math.sin(a)*r),[0xf08aa7,0xffffff,0xf6c86a][i%3]))}
+      for(const[s,c]of[[-1,0x74d67c],[1,0xff9a4d]])l.push(col(at(new THREE.ExtrudeGeometry(heartShape(.13),{depth:.05,bevelEnabled:false}),X+s*.1,y+1.97,Zz,0,0,-s*.18),c));if(!blocked(X,Zz))this.col(X,Zz,.85)}
+    for(const s of[-1,1]){const X=W.x+s*2.72,Zz=W.z-5.25,y=height(X,Zz);l.push(col(new THREE.CylinderGeometry(.06,.09,5.2,8).translate(X,y+2.6,Zz),0xfdf6ea),col(new THREE.SphereGeometry(.13,10,8).translate(X,y+5.25,Zz),0xf0c65a));if(!blocked(X,Zz))this.col(X,Zz,.14)}
+    world.rev++;const deco=mesh(l);deco.castShadow=true;
+    // cedule nad obloukem
+    {const cv=document.createElement('canvas');cv.width=1024;cv.height=200;const x=cv.getContext('2d');x.fillStyle='#fff6ea';x.beginPath();x.moveTo(0,14);x.quadraticCurveTo(512,54,1024,14);x.lineTo(990,100);x.lineTo(1024,186);x.quadraticCurveTo(512,226,0,186);x.lineTo(34,100);x.fill();x.fillStyle='#d9587c';x.textAlign='center';x.textBaseline='middle';const draw=()=>{x.font='700 84px Almendra,serif';x.fillText('Zajíček ♥ Veveruška',512,118,900);tx.needsUpdate=true},tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;draw();document.fonts?.load('700 84px Almendra').then(()=>{x.fillStyle='#fff6ea';x.fillRect(60,60,904,116);x.fillStyle='#d9587c';draw()}).catch(()=>{});
+      const m=new THREE.MeshLambertMaterial({map:tx,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.25}),z=W.z-5.15,gy=height(W.x,z),y=gy+4.55;for(const s of[0,1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.05),m);b.position.set(W.x,y,z+(s?-.02:.02));b.rotation.y=s*Math.PI;g.add(b)}}
+    // balónky u oblouku
+    this.bal=[-1,1].map(s=>{const o=new THREE.Group(),b=[],X=W.x+s*2.75,Zz=W.z-4.3,y=height(X,Zz);for(let i=0;i<7;i++){const a=i*2.4,r=i?.42:0,x=Math.cos(a)*r,zz=Math.sin(a)*r,Y=2.5+(i%3)*.34;b.push(col(new THREE.SphereGeometry(.27,16,12).scale(1,1.16,1).translate(x,Y,zz),PARTY[i%6]),col(new THREE.CylinderGeometry(.006,.006,Y-.3,3).translate(x*.5,(Y-.3)/2+.05,zz*.5),0xffffff))}const m=new THREE.Mesh(merge(b),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25}));o.add(m);o.position.set(X,y,Zz);o.userData={y,s};g.add(o);return o});
+    // hosté navíc: každý druh jako jedna síť s více kusy
+    const spots=[];for(const s of[-1,1])for(let i=0;i<5;i++)spots.push([W.x+s*(5.7+.7*(i%2)),W.z-3+i*2.1,0]);for(let i=0;i<13;i++){const a=.55+i/12*(Math.PI*2-1.1)+Math.PI;spots.push([DX+Math.sin(a)*6.4,DZ+Math.cos(a)*6.4,1])}
+    for(let i=0;i<9;i++){const x=(i-4)*1.25;spots.push([W.x+x,W.z-7.4-.06*x*x+.5*(i%2),0])}
+    const ok=spots.filter(([x,z])=>!blocked(x,z)&&!world.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.35)),kinds=['liska','myska','jezek','zabka','jezevec','srnka'];this.h=[];
+    kinds.forEach((k,ki)=>{const mine=ok.filter((_,i)=>i%6===ki);if(!mine.length)return;const a=KINDS[k][2]();a.root.updateMatrixWorld(true);const ge=[];let mat;a.root.traverse(o=>{if(o.isMesh){mat=o.material;ge.push(o.geometry.clone().applyMatrix4(o.matrixWorld))}});const im=new THREE.InstancedMesh(merge(ge),mat,mine.length);im.castShadow=true;im.frustumCulled=false;
+      mine.forEach((s,i)=>{im.setColorAt(i,C.setHSL(.08,.3,.8+.2*q()));this.h.push({im,i,x:s[0],z:s[1],y:height(s[0],s[1]),d:q()*6,s:.8+q()*.4,ry:0,par:s[2]})});g.add(im)})}
+  // vystřelí konfety z místa daným směrem
+  cannon(x,y,z,dx,dz,n=48,pw=1){for(let k=0;k<n;k++){const a=(Math.random()-.5)*.9;this.piece(x,y,z,(dx*Math.cos(a)-dz*Math.sin(a))*(1.4+Math.random()*2.6)*pw,(5+Math.random()*3.6)*pw,(dz*Math.cos(a)+dx*Math.sin(a))*(1.4+Math.random()*2.6)*pw,PARTY)}}
+  piece(x,y,z,vx,vy,vz,pal){const i=this.i++%this.N,p=this.p[i];p.on=true;p.t=0;p.p.set(x,y,z);p.v.set(vx,vy,vz);p.r.set(Math.random()*6,Math.random()*6,Math.random()*6);p.w.set(4+Math.random()*7,(Math.random()-.5)*5,4+Math.random()*7);this.c.setColorAt(i,C.set(pal[Math.random()*pal.length|0]));this.c.instanceColor.needsUpdate=true}
+  rain(sec){this.rainT=Math.max(this.rainT,sec)}
+  salute(){for(const[sx,sz]of[[-3.9,-2.6],[3.9,-2.6],[-3.9,2.6],[3.9,2.6]]){const x=W.x+sx,z=W.z+sz,d=Math.hypot(sx,sz);this.cannon(x,height(x,z)+.6,z,-sx/d,-sz/d,48)}}
+  release(){this.fly=0}
+  rocket(x,y,z,big=1){const n=96,c=PARTY[Math.random()*6|0],c2=PARTY[Math.random()*6|0],heart=Math.random()<.4;for(let k=0;k<n;k++){const s=this.fs[this.fi],i=this.fi*3;this.fi=(this.fi+1)%this.F;s.t=0;s.d=1.5+Math.random()*.9;if(heart){const a=k/n*6.283,hx=16*Math.sin(a)**3/16,hy=(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16;s.v.set(hx,hy,(Math.random()-.5)*.12).multiplyScalar(6*big);s.v.applyAxisAngle(V(0,1,0),this.yaw||0);s.c.set(0xff6f91)}else{const u=1-2*(k+.5)/n,a=k*2.4,r=Math.sqrt(1-u*u);s.v.set(r*Math.cos(a),u,r*Math.sin(a)).multiplyScalar((5.2+Math.random()*1.3)*big);s.c.set(k%3?c:c2)}this.fp[i]=x;this.fp[i+1]=y;this.fp[i+2]=z}}
+  update(t,dt,o){this.g.visible=!!o.show;if(o.show)this.build();if(this.on!==!!o.show){this.on=!!o.show;for(const[c,r]of this.cols)c.r=this.on?r:-9;world.rev++;U.par.value.set(this.on?DX:999,this.on?DZ:999,this.on?R:0)}if(o.show){if(this.bm)this.bm.emissiveIntensity=1.7+.5*Math.sin(t*2.2);
+      const H=this.h,seen=new Set;for(const a of H){const party=o.party,tx=party||a.par?DX:W.x,tz=party||a.par?(a.par||party===2?DZ:W.z-3):W.z-4;const w=Math.atan2((party===2||a.par&&party?DX:W.x)-a.x,(party===2||a.par&&party?DZ:W.z-3.5)-a.z);a.ry+=Math.atan2(Math.sin(w-a.ry),Math.cos(w-a.ry))*Math.min(1,dt*3);const hop=party?Math.abs(Math.sin(t*6.2+a.d))*.24*(Math.sin(t*.8+a.d*3)>-.35?1:.15):0;M.compose(P0.set(a.x,a.y+hop,a.z),Qn.setFromEuler(E.set(0,a.ry+(party?.22*Math.sin(t*3+a.d):0),party?.07*Math.sin(t*6.2+a.d):0)),S1.setScalar(a.s));a.im.setMatrixAt(a.i,M);seen.add(a.im)}for(const m of seen)m.instanceMatrix.needsUpdate=true;S1.setScalar(1);
+      if(this.fly!=null)this.fly+=dt;this.bal?.forEach((b,i)=>{const f=this.fly==null?0:Math.max(0,this.fly-i*.5);b.visible=f<16;b.position.y=b.userData.y+f*f*.09+f*.55;b.position.x=W.x+b.userData.s*2.75+Math.sin(t*.8+i)*.05+Math.sin(f*.7)*f*.12;b.rotation.set(.04*Math.sin(t*1.1+i),t*.05,.05*Math.sin(t*.9+i*2))})}
+    // konfety
+    if(this.rainT>0){this.rainT-=dt;this.acc=(this.acc||0)+dt*34;while(this.acc>1){this.acc--;const a=Math.random()*6.28,r=Math.sqrt(Math.random())*5.5,x=o.at.x+Math.cos(a)*r,z=o.at.z+Math.sin(a)*r;this.piece(x,o.at.y+6+Math.random()*2,z,(Math.random()-.5)*.6,-.6,(Math.random()-.5)*.6,[0xff9db5,0xffd3df,0xffffff,0xffe08a,0xf6a5bf])}}
+    let live=0;for(let i=0;i<this.N;i++){const p=this.p[i];if(!p.on){M.makeScale(0,0,0);this.c.setMatrixAt(i,M);continue}live++;p.t+=dt;const k=Math.exp(-dt*1.9);p.v.x*=k;p.v.z*=k;p.v.y=Math.max(p.v.y-9*dt,-1.15-.35*Math.sin(p.t*3+i));p.p.addScaledVector(p.v,dt);p.p.x+=Math.sin(p.t*2.6+i)*dt*.45;const gy=height(p.p.x,p.p.z)+.05;let s=1;if(p.p.y<gy){p.p.y=gy;p.g=(p.g||0)+dt;s=clamp(3-p.g);if(p.g>3){p.on=false;p.g=0}}else{p.g=0;p.r.addScaledVector(p.w,dt)}M.compose(p.p,Qn.setFromEuler(E.set(p.r.x,p.r.y,p.r.z)),S1.setScalar(s));this.c.setMatrixAt(i,M)}S1.setScalar(1);this.c.visible=live>0;if(live||this.live){this.c.instanceMatrix.needsUpdate=true}this.live=live;
+    // ohňostroj
+    let f=0;for(let i=0;i<this.F;i++){const s=this.fs[i],j=i*3;if(s.t<s.d){f++;s.t+=dt;const k=Math.exp(-dt*1.5);s.v.multiplyScalar(k);s.v.y-=1.5*dt;this.fp[j]+=s.v.x*dt;this.fp[j+1]+=s.v.y*dt;this.fp[j+2]+=s.v.z*dt;const a=Math.max(0,1-s.t/s.d),b=a*(.75+.5*Math.random()*(1-a));this.fc[j]=s.c.r*b;this.fc[j+1]=s.c.g*b;this.fc[j+2]=s.c.b*b}else this.fc[j]=this.fc[j+1]=this.fc[j+2]=0}
+    this.f.visible=f>0;if(f){this.f.geometry.attributes.position.needsUpdate=true;this.f.geometry.attributes.color.needsUpdate=true}}
+}
