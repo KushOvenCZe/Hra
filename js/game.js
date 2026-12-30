@@ -14,7 +14,7 @@ import {CHAPTERS,NAMES,ACC,LAST,DEDIC,GOLD,wish,need} from './story.js';
 import {Store} from './store.js';
 import {Net,cleanCode} from './net.js';
 import {input,initInput,readMove} from './input.js';
-import {initAudio,sound,setSound,setMusic,playMusic,setMusicMood,setRain,duck,setAmb,setNear,ambShot,bellNote} from './audio.js';
+import {initAudio,sound,setSound,setMusic,playMusic,setMusicMood,setRain,duck,setAmb,setNear,ambShot,hasShot,bellNote} from './audio.js';
 import {voice,speak as say1,has as hasClip,stop as hush,unlock,mouth,sylab} from './voice.js';
 import {itemMesh,ring,beam,glow,spotProp,bell,BELLC,bedProp,log,Bursts,COL} from './props.js';
 
@@ -231,7 +231,7 @@ const NEAR={hug:['objetí','🤗 Posílám ti velké objetí.'],kiss:['pusu','�
 // objetí a pusa potřebují druhého hned vedle sebe: kousek dojde postava sama, z dálky se hra nejdřív zeptá
 function emote(e){const A=me(),B=body[other()];if(NEAR[e]&&!carrying&&ch[S.me].emote!=='lie'){if(S.want?.e===e)return;const far=!partnerHere()||inside(A.z)!==inside(B.z)||dist(A,B)>2.8;if(far)return askNear(e);if(dist(A,B)>BLIZKO)return comeTo(e)}doEmote(e)}
 function doEmote(e){S.want=null;ch[S.me].play(e==='bye'?'wave':e,time);emoteN++;S.lastE=e;netDirty=true;go=null;const A=me(),B=body[other()];
-  if(NEAR[e]&&partnerHere()){if(S.mode==='local')B.p=null;if(ch[other()].emote!=='lie')ch[other()].play(e,time);hugFx(A,B)}
+  if(NEAR[e]&&partnerHere()){if(S.mode==='local')B.p=null;if(ch[other()].emote!=='lie')ch[other()].play(e,time);hugFx(A,B,e)}
   if(e==='heart')bursts.emit(A.x,A.y+2,A.z,8,[0xff8fa8,0x8fe3a4],true);hail(S.me,e,emoteN)}
 function comeTo(e){S.want={e,t:0,n:0};netDirty=true}
 function wantTick(dt){const w=S.want;if(!w)return;const A=me(),B=body[other()];w.t+=dt;if(!partnerHere()||S.film||S.night||S.fade&&!w.door||carrying||w.t>45){S.want=null;return}
@@ -246,7 +246,7 @@ function askNear(e){const o=other(),n=NEAR[e],here=partnerHere(),D=$('#dNear');D
 const HAIL={z:{wave:['Ahoj, Veveruško.'],hug:['Pojď sem ke mně.'],heart:['Mám tě rád.','Miluju tě.'],kiss:['Ještě jednu.'],dance:['Smím prosit?'],sit:['Pojď si sednout vedle mě.'],bye:['Zatím ahoj. Budu tu na tebe čekat.']},
   v:{wave:['Ahoj, Zajíčku.'],hug:['Pojď, obejmu tě.'],heart:['Mám tě ráda.','Miluju tě.'],kiss:['Ta byla hezká.'],dance:['Tak pojď, zatancujem si.'],sit:['Sedni si ke mně.'],bye:['Zatím ahoj. Brzy se uvidíme.']}};
 let hailT={z:-99,v:-99};
-function hail(r,e,n=0){const l=HAIL[r][e];if(!l||S.dance||S.film||S.night||sayNow||S.sayQ?.length||time-hailT[r]<5||(['dance','sit','hug','kiss'].includes(e)&&!partnerHere()))return;hailT[r]=time;const k=n%l.length,x=l[k],id='g-'+r+'-'+e+(k?k+1:'');bub[r]={x,t:time+3.4+x.length*.06,h:1};if(hasClip(id)&&say1(id,x,r,()=>duck(false)))duck(true)}
+function hail(r,e,n=0,late){if(e==='kiss'&&!late){setTimeout(()=>hail(r,e,n,true),1650);return}const l=HAIL[r][e];if(!l||S.dance||S.film||S.night||sayNow||S.sayQ?.length||time-hailT[r]<5||(['dance','sit','hug','kiss'].includes(e)&&!partnerHere()))return;hailT[r]=time;const k=n%l.length,x=l[k],id='g-'+r+'-'+e+(k?k+1:'');bub[r]={x,t:time+3.4+x.length*.06,h:1};if(hasClip(id)&&say1(id,x,r,()=>duck(false)))duck(true)}
 /* kdo spolu mluví, otočí se k sobě; hráč má ale vždycky přednost */
 function faceTick(dt){if(S.film||S.night||carrying)return;const A=me(),B=body[other()],pair=partnerHere()&&inside(A.z)===inside(B.z),e=ch[S.me].emote,he=ch[other()].emote,tom=animals.tom;
   // po síti se postavy nesmí překrývat: každý ustoupí o kousek
@@ -262,7 +262,9 @@ function faceTick(dt){if(S.film||S.night||carrying)return;const A=me(),B=body[ot
   if(sayNow&&sayNow.id&&!toTom&&pair&&!sayNow.met&&time-sayNow.from>.25){sayNow.met=true;if(d>2.4&&d<11&&!go&&(!e||e==='wave')&&A.sp<.4&&!input.dragging&&!plateOn()){if(goTo(B.x,B.z,{stop:S.mode==='local'?1.6:d/2+.8,mark:false})&&go)go.meet=true}}
   if(go?.meet&&(d<1.8||!talk))go=null}
 const plateOn=()=>[...objs.values()].some(o=>o.pl&&o.pl.some(p=>dist(me(),p)<.95));
-function hugFx(A,B){sound('hug');bursts.emit((A.x+B.x)/2,A.y+1.7,(A.z+B.z)/2,14,[0xff8fa8,0xffb3c4,0x8fe3a4],true)}
+function hugFx(A,B,e){const fx=()=>bursts.emit((A.x+B.x)/2,A.y+1.7,(A.z+B.z)/2,14,[0xff8fa8,0xffb3c4,0x8fe3a4],true);
+  // pusa: srdíčka i mlasknutí přijdou, až když se dotknou (v polovině pohybu)
+  if(e==='kiss'){setTimeout(()=>{if(hasShot('pusa'))ambShot('pusa');else sound('hug')},960);setTimeout(fx,1080)}else{sound('hug');fx()}}
 
 /* zvuky míst: lampa, ptáci ve stromech, jezero, potok a sova. Síla podle vzdálenosti */
 let nearT=0,owlT=0,owlIn=false;function nearTick(night,storm){if(time-nearT<.2)return;nearT=time;const A=me(),off=S.film||S.night||inside(A.z);const k=(d,a,b)=>clamp((b-d)/(b-a));
@@ -359,7 +361,7 @@ function onNet(o){
   if(o.r===S.me){if(o.j<joinT||(o.j===joinT&&o.id<S.net.id)){toast(NAMES[S.me]+' už v lese je. Hraješ za druhou postavu.');switchRole(other())}else{sendPresence(true)}return}
   const P=S.peer;if(!P.on||P.id!==o.id){const fresh=!P.on;P.on=true;P.id=o.id;P.buf=[];P.en=o.en;body[o.r].x=o.x;body[o.r].z=o.z;body[o.r].gy=null;ch[o.r].root.visible=true;if(fresh){toast(NAMES[o.r]+' je tady s tebou.',1);sound('hug')}sendState(true);sendPresence(true);S.hudDirty=true}
   P.last=performance.now();P.buf.push({t:P.last,x:o.x,z:o.z,ry:o.y,a:o.a});if(P.buf.length>12)P.buf.shift();P.grab=!!o.h;P.film=!!o.f;P.sit=o.si===1;if(o.g===S.store.digest())P.dt=0;else{P.dt=P.dt||P.last;if(P.last-P.dt>2200){P.dt=P.last;sendState(true)}}P.lie=o.si===2;
-  if(o.en!==P.en){P.en=o.en;if(['wave','hug','heart','dance','sit','cheer','kiss','bye'].includes(o.e)){ch[o.r].play(o.e==='bye'?'wave':o.e,time);hail(o.r,o.e,o.en|0);const A=me(),B=body[o.r];if((o.e==='hug'||o.e==='kiss')&&dist(A,B)<3.2){hugFx(A,B);if(A.sp<.8&&ch[S.me].emote!=='lie'){ch[S.me].play(o.e,time);go=null;S.want=null;netDirty=true}}if(o.e==='heart')bursts.emit(o.x,B.y+2,o.z,8,[0xff8fa8,0x8fe3a4],true)}}}
+  if(o.en!==P.en){P.en=o.en;if(['wave','hug','heart','dance','sit','cheer','kiss','bye'].includes(o.e)){ch[o.r].play(o.e==='bye'?'wave':o.e,time);hail(o.r,o.e,o.en|0);const A=me(),B=body[o.r];if((o.e==='hug'||o.e==='kiss')&&dist(A,B)<3.2){hugFx(A,B,o.e);if(A.sp<.8&&ch[S.me].emote!=='lie'){ch[S.me].play(o.e,time);go=null;S.want=null;netDirty=true}}if(o.e==='heart')bursts.emit(o.x,B.y+2,o.z,8,[0xff8fa8,0x8fe3a4],true)}}}
 function switchRole(r){grab(false);const a=body[S.me];S.me=r;const w=LS.get('world',null);if(w&&S.mode==='online')LS.set('world',{...w,role:r});S.peer.on=false;S.peer.buf=[];ch.z.root.visible=ch.v.root.visible=true;if(S.mode==='online')ch[other()].root.visible=false;for(const o of objs.values())dispose(o.g);objs.clear();camSnap=false;refresh(true);sendPresence(true)}
 
 /* ---------- Rozhraní ---------- */
