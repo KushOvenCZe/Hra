@@ -68,3 +68,7 @@ a otevřít `http://localhost:8000`.
 Postup se ukládá v každém telefonu a zároveň zůstává jako poslední zpráva na serverech. Kdo se připojí sám se stejným PINem, může plnit své úkoly, společné počkají na oba. Při dalším setkání se oba postupy sloučí, nic se nepřepíše.
 
 Ústa postav se hýbou podle `hlasy/usta.json` (hlasitost nahrávek patnáctkrát za vteřinu). Po výměně nahrávky je potřeba soubor přepočítat.
+
+## Zvuky míst a hlasy
+
+Ve `zvuky/` jsou nahrávky lesa (sova, ptáci, potok). Hra hraje jen to, co je v `zvuky/seznam.json`; připravená jsou i místa `lampa` a `jezero`. Krátké věty ke gestům jsou v `hlasy/g-*.mp3`. Hlasy a zvuky lesa vznikly v [ElevenLabs](https://elevenlabs.io).

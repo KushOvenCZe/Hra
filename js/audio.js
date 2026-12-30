@@ -50,13 +50,14 @@ export function clip(url,onend,onfail){if(!ac)return null;wake();let src=null,g=
 
 /* ---------- zvuky míst ---------- */
 // nahrávky ze zvuky/ (jen ty, které jsou v seznam.json); smyčky se načtou, až když k nim hráč poprvé dojde
-const LOOPS={lampa:.16,ptaci:.3,jezero:.32,potok:.3},SHOTS={sova:.5};let places=new Set;const pl={},sb=new Map;
-fetch('zvuky/seznam.json').then(r=>r.ok?r.json():[]).then(l=>{places=new Set(l)}).catch(()=>{});
+const LOOPS={lampa:.1,ptaci:.22,jezero:.13,potok:.13},SHOTS={sova:.26};let places=new Set;const pl={},sb=new Map;
+fetch('zvuky/seznam.json'+new URL(import.meta.url).search).then(r=>r.ok?r.json():[]).then(l=>{places=new Set(l)}).catch(()=>{});
 const load=k=>{let p=sb.get(k);if(!p){p=fetch('zvuky/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b));p.catch(()=>setTimeout(()=>sb.delete(k),20000));sb.set(k,p)}return p};
 export function setNear(o){if(!ac||ac.state!=='running')return;for(const k in LOOPS){if(!places.has(k))continue;const v=sfxOn?o[k]||0:0,p=pl[k];
     if(v>.01&&!p){pl[k]={g:null,v,q:0};load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.connect(g).connect(bus);s.start(0,Math.random()*b.duration);Object.assign(pl[k],{s,g})}).catch(()=>{delete pl[k]});continue}
     if(!p?.g)continue;p.g.gain.setTargetAtTime(v*v*LOOPS[k],ac.currentTime,.45);if(v>.01)p.q=0;else if((p.q+=.2)>12){p.s.stop();p.s.disconnect();p.g.disconnect();delete pl[k]}}}
-export function ambShot(k,v=1){if(!ac||!sfxOn||ac.state!=='running'||!places.has(k))return;load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=SHOTS[k]*v;s.buffer=b;s.connect(g).connect(bus);s.onended=()=>g.disconnect();s.start()}).catch(()=>{})}
+export function ambShot(k,v=1,rate=1){if(!ac||!sfxOn||ac.state!=='running'||!places.has(k))return;load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=SHOTS[k]*v;s.buffer=b;s.playbackRate.value=rate;s.connect(g).connect(bus);s.onended=()=>g.disconnect();s.start()}).catch(()=>{})}
+export const clipsReady=()=>[...places];
 export const placeInfo=()=>Object.fromEntries(Object.entries(pl).map(([k,p])=>[k,+(p.g?.gain.value||0).toFixed(3)]));
 
 /* ---------- zvuky hry ---------- */

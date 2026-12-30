@@ -1,9 +1,10 @@
 // Vypravěč: nejdřív nahrávka z hlasy/<id>.mp3, jinak nejhezčí český hlas zařízení
 import {initAudio,clip} from './audio.js';
 let have=new Set,cur=null,seq=0,base='hlasy/';
+const ver=new URL(import.meta.url).search;
 export const voice={on:true};
-fetch(base+'seznam.json').then(r=>r.ok?r.json():[]).then(l=>{have=new Set(l)}).catch(()=>{});
-let env={},now=null;fetch(base+'usta.json').then(r=>r.ok?r.json():{}).then(o=>{env=o}).catch(()=>{});
+fetch(base+'seznam.json'+ver).then(r=>r.ok?r.json():[]).then(l=>{have=new Set(l)}).catch(()=>{});
+let env={},now=null;fetch(base+'usta.json'+ver).then(r=>r.ok?r.json():{}).then(o=>{env=o}).catch(()=>{});
 // otevření úst 0 až 1 pro postavu r: u nahrávky podle její hlasitosti, jinak po slabikách
 const sylab=t=>Math.max(0,Math.sin(t*15)*.55+Math.sin(t*9.3+1)*.45);
 let han=null;
