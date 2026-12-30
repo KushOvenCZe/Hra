@@ -39,7 +39,7 @@ Po konci příběhu zbývají stále nové společné vzpomínky, spaní a nové
 | `lib/` | Three.js a písma uložené přímo v repozitáři |
 | `archiv-2d/` | původní 2D prototypy a návrh Firebase |
 
-Při větší změně zvyšte v `index.html` číslo `?v=5`, jinak telefony chvíli ukazují starou verzi.
+Při větší změně zvyšte číslo verze na třech místech: `?v=` a `V=` v `index.html` a číslo ve `verze.json`. Telefony si pak novou verzi načtou samy i na adrese bez `?v=`.
 
 Hlasy byly vytvořené v ElevenLabs.
 

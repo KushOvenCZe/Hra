@@ -9,8 +9,13 @@
 <title>Nerozluční</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍀</text></svg>">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=5">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=5","./js/characters.js":"./js/characters.js?v=5","./js/critters.js":"./js/critters.js?v=5","./js/game.js":"./js/game.js?v=5","./js/input.js":"./js/input.js?v=5","./js/nav.js":"./js/nav.js?v=5","./js/net.js":"./js/net.js?v=5","./js/props.js":"./js/props.js?v=5","./js/room.js":"./js/room.js?v=5","./js/store.js":"./js/store.js?v=5","./js/story.js":"./js/story.js?v=5","./js/terrain.js":"./js/terrain.js?v=5","./js/util.js":"./js/util.js?v=5","./js/voice.js":"./js/voice.js?v=5","./js/world.js":"./js/world.js?v=5"}}</script>
+<script>
+// Čistá adresa stačí: když je na serveru novější verze, stránka si ji před hraním sama načte
+(()=>{const V=6,u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');try{history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}}
+fetch('verze.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=>{if(!(v>V)||window.hraje)return;let s=null;try{s=sessionStorage}catch{}if(!s||s.getItem('nz.verze')===String(v))return;s.setItem('nz.verze',v);return fetch(location.pathname,{cache:'reload'}).then(()=>{if(!window.hraje)location.reload()})}).catch(()=>{})})();
+</script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/","./js/audio.js":"./js/audio.js?v=6","./js/characters.js":"./js/characters.js?v=6","./js/critters.js":"./js/critters.js?v=6","./js/game.js":"./js/game.js?v=6","./js/input.js":"./js/input.js?v=6","./js/nav.js":"./js/nav.js?v=6","./js/net.js":"./js/net.js?v=6","./js/props.js":"./js/props.js?v=6","./js/room.js":"./js/room.js?v=6","./js/store.js":"./js/store.js?v=6","./js/story.js":"./js/story.js?v=6","./js/terrain.js":"./js/terrain.js?v=6","./js/util.js":"./js/util.js?v=6","./js/voice.js":"./js/voice.js?v=6","./js/world.js":"./js/world.js?v=6"}}</script>
 </head>
 <body class="in-menu loading">
 <canvas id="stage" aria-label="Kouzelný les"></canvas>
@@ -35,7 +40,7 @@
   </nav>
   <div id="stick"><div id="knob"></div></div>
   <div id="emotes" hidden>
-    <button data-e="wave">👋<span>Zamávat</span></button><button data-e="hug">🤗<span>Obejmout</span></button><button data-e="kiss">💋<span>Políbit</span></button><button data-e="heart">💚<span>Srdíčko</span></button><button data-e="dance">🎵<span>Tančit</span></button><button data-e="sit">🌿<span>Sednout si</span></button>
+    <button data-e="wave">👋<span>Zamávat</span></button><button data-e="hug">🤗<span>Obejmout</span></button><button data-e="kiss">💋<span>Políbit</span></button><button data-e="heart">💚<span>Srdíčko</span></button><button data-e="dance">🎵<span>Tančit</span></button><button data-e="sit">🌿<span>Sednout si</span></button><button data-e="bye">🌙<span>Zatím ahoj</span></button>
   </div>
   <div id="actions">
     <button id="bSwitch" hidden></button>
@@ -73,6 +78,7 @@
   <p id="load">Les se probouzí…</p>
 </main>
 
+<dialog id="dNear" aria-labelledby="nT"><svg viewBox="0 0 220 64" aria-hidden="true"><path class="cesta" d="M34 40C62 16 84 16 110 34s50 18 76 6"/><circle class="ja" cx="24" cy="42" r="10"/><circle class="on" cx="196" cy="42" r="10"/><path class="srd" d="M110 44S94 34 94 23c0-6 4-9 8.500-9 3.500 0 6 2 7.500 5 1.500-3 4-5 7.500-5 4.500 0 8.500 3 8.500 9 0 11-16 21-16 21z"/></svg><h2 id="nT"></h2><p id="nP"></p><div><button id="nY" class="gold"></button><button id="nN"></button></div></dialog>
 <dialog id="dWait"><header><h2 id="wName"></h2><button data-close>Jdu napřed</button></header><div>
   <p>Na obou telefonech musí být stejný PIN. Tenhle telefon má:</p>
   <output id="wCode"></output>
@@ -85,6 +91,6 @@
 <dialog id="dSet"><header><h2>Nastavení</h2><button data-close>Zavřít</button></header><div id="settings"></div></dialog>
 <dialog id="dDecor"><header><h2>Zařídit domov</h2><button data-close>Zavřít</button></header><p>Vybraná věc se postaví před tebe. Pak ji můžeš zase sebrat a dát jinam.</p><div id="decor"></div><h3>Barva střechy</h3><div id="roofs"></div></dialog>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
-<script type="module" src="js/game.js?v=5"></script>
+<script type="module" src="js/game.js?v=6"></script>
 </body>
 </html>

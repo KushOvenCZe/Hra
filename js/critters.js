@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {merge,col,at,tubeR,U,lambert,glowTex,cloverGeo} from './world.js';
 import {tuft,flap} from './characters.js';
 import {rng,lerp,clamp,damp,dampAng,angDiff} from './util.js';
-import {ground,blocked,isFree,Z,WATER,lakeD,height,resolve} from './terrain.js';
+import {ground,blocked,isFree,Z,WATER,lakeD,height,resolve,addCol,world} from './terrain.js';
 import {path} from './nav.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const S=(r,x,y,z,c,sc=1,rx=0,ry=0,rz=0)=>col(at(new THREE.SphereGeometry(r,14,10),x,y,z,rx,ry,rz,sc),c,.08);
@@ -78,7 +78,7 @@ export const picnic=(x,z)=>Object.fromEntries(['liska','jezek','srnka','jezevec'
 export class Animals{
   constructor(scene,T){this.T=T;this.scene=scene;this.list=[];const q=this.q=rng(404);
     const home={liska:[-26,-8],jezek:[10,18],srnka:[-24,30],jezevec:[16,-20],myska:[-4,-34],zabka:[4,29.5],sova:[-5,-20]};
-    for(const k in KINDS){const c=KINDS[k][2]();c.k=k;c.sd=q()*9;c.home=home[k];const f=this.near(...home[k],3);c.x=f[0];c.z=f[1];c.ry=q()*6;c.wait=q()*4;c.sp=0;scene.add(c.root);this.list.push(c);if(k==='sova'){const st=new THREE.Mesh(merge([col(new THREE.CylinderGeometry(.2,.26,.8,10).translate(0,.4,0),0x86623f,.4)]),lambert({vertexColors:true}));st.castShadow=true;this.perch=st;scene.add(st);c.up=.8;c.still=true}}
+    for(const k in KINDS){const c=KINDS[k][2]();c.k=k;c.sd=q()*9;c.home=home[k];const f=this.near(...home[k],3);c.x=f[0];c.z=f[1];c.ry=q()*6;c.wait=q()*4;c.sp=0;scene.add(c.root);this.list.push(c);if(k==='sova'){const st=new THREE.Mesh(merge([col(new THREE.CylinderGeometry(.2,.26,.8,10).translate(0,.4,0),0x86623f,.4)]),lambert({vertexColors:true}));st.castShadow=true;this.perch=st;this.perchC=addCol(c.x,c.z,.3);this.perchC.soft=true;scene.add(st);c.up=.8;c.still=true}}
     this.by=Object.fromEntries(this.list.map(c=>[c.k,c]));
     this.tom=makeTom();Object.assign(this.tom,{sd:3,k:'tom',x:0,z:-60,ry:0,sp:0,mode:'off'});this.tom.root.visible=false;scene.add(this.tom.root);
     this.ducks=[0,1,2,3].map(i=>{const d=duck(i>0);scene.add(d.root);return d});
@@ -114,7 +114,7 @@ export class Animals{
       else if((c.wait-=dt)<0){if(!c.tx){const n=this.near(...c.home,9);c.tx=n}if(this.walk(c,...c.tx,c.k==='srnka'?1.5:.9,dt)){c.tx=null;c.wait=2+this.q()*6;c.down=this.q()<.5}else c.down=false}
       const sp=dt?Math.hypot(c.x-ox,c.z-oz)/dt:0;c.sp=damp(c.sp,Math.min(sp,4),8,dt);c.y=damp(c.y??ground(c.x,c.z),ground(c.x,c.z)+(c.guest?c.guest[3]:c.up||0),10,dt);
       c.root.visible=dp<60;if(!c.root.visible)continue;c.root.position.set(c.x,c.y,c.z);c.root.rotation.y=c.ry;anim(c,t+c.sd,dt,c.sp)}
-    this.perch.visible=!this.by.sova.guest;const sv=this.by.sova;if(this.perch.visible)this.perch.position.set(sv.x,ground(sv.x,sv.z),sv.z);
+    const sv=this.by.sova;this.perch.visible=!sv.guest;{const k=this.perchC,x=sv.guest?999:sv.x,z=sv.guest?999:sv.z;if(k.x!==x||k.z!==z){k.x=x;k.z=z;world.rev++}}if(this.perch.visible)this.perch.position.set(sv.x,ground(sv.x,sv.z),sv.z);
     this.ducks.forEach((d,i)=>{const a=t*.09-i*.085,x=Math.cos(a)*(8.5+.6*Math.sin(a*3)),z=50+Math.sin(a)*8;d.root.position.set(x,WATER+.02+.02*Math.sin(t*2+i),z);d.root.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));d.body.rotation.z=.05*Math.sin(t*2.2+i);d.head.rotation.x=.1*Math.sin(t*1.3+i*2)});
     this.updTom(t,dt,A,B,o)}
   /* Tom: režimy off, come, follow, lead, wait, fetch, scared, rings, leave */

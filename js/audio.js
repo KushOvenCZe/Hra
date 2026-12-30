@@ -48,12 +48,23 @@ export function clip(url,onend,onfail){if(!ac)return null;wake();let src=null,g=
     if(dead)return;src=ac.createBufferSource();g=ac.createGain();src.buffer=b;src.connect(g).connect(voiceG);src.onended=()=>{g.disconnect();if(!dead){dead=true;onend()}};t0=ac.currentTime+.03;src.start(t0)})().catch(()=>{if(!dead){dead=true;onfail()}});
   return{get time(){return src&&!dead?ac.currentTime-t0-(ac.outputLatency||0):-1},stop(){if(dead)return;dead=true;if(src){g.gain.setTargetAtTime(0,ac.currentTime,.02);try{src.stop(ac.currentTime+.12)}catch{}}}}}
 
+/* ---------- zvuky míst ---------- */
+// nahrávky ze zvuky/ (jen ty, které jsou v seznam.json); smyčky se načtou, až když k nim hráč poprvé dojde
+const LOOPS={lampa:.16,ptaci:.3,jezero:.32,potok:.3},SHOTS={sova:.5};let places=new Set;const pl={},sb=new Map;
+fetch('zvuky/seznam.json').then(r=>r.ok?r.json():[]).then(l=>{places=new Set(l)}).catch(()=>{});
+const load=k=>{let p=sb.get(k);if(!p){p=fetch('zvuky/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b));p.catch(()=>setTimeout(()=>sb.delete(k),20000));sb.set(k,p)}return p};
+export function setNear(o){if(!ac||ac.state!=='running')return;for(const k in LOOPS){if(!places.has(k))continue;const v=sfxOn?o[k]||0:0,p=pl[k];
+    if(v>.01&&!p){pl[k]={g:null,v,q:0};load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.connect(g).connect(bus);s.start(0,Math.random()*b.duration);Object.assign(pl[k],{s,g})}).catch(()=>{delete pl[k]});continue}
+    if(!p?.g)continue;p.g.gain.setTargetAtTime(v*v*LOOPS[k],ac.currentTime,.45);if(v>.01)p.q=0;else if((p.q+=.2)>12){p.s.stop();p.s.disconnect();p.g.disconnect();delete pl[k]}}}
+export function ambShot(k,v=1){if(!ac||!sfxOn||ac.state!=='running'||!places.has(k))return;load(k).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=SHOTS[k]*v;s.buffer=b;s.connect(g).connect(bus);s.onended=()=>g.disconnect();s.start()}).catch(()=>{})}
+export const placeInfo=()=>Object.fromEntries(Object.entries(pl).map(([k,p])=>[k,+(p.g?.gain.value||0).toFixed(3)]));
+
 /* ---------- zvuky hry ---------- */
 function tone(f,t,d,{type='sine',g=.1,a=.006,out=sfx,wet=.5,slide}={}){const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;e.connect(w).connect(rev)}o.onended=()=>e.disconnect();o.start(t);o.stop(t+d+.05)}
 let amb={day:1,night:0,storm:0,room:0};export const setAmb=a=>{amb=a};
 setInterval(()=>{if(!ac||!sfxOn||ac.state!=='running'||document.hidden)return;const t=ac.currentTime+.05;if(amb.storm||amb.room)return;
-  if(amb.night){if(Math.random()<.7)for(let i=0;i<4;i++)tone(4300+Math.random()*120,t+i*.07,.05,{g:.012,wet:.2});if(Math.random()<.05){tone(420,t,.35,{g:.05,a:.08,slide:380,wet:.9});tone(400,t+.55,.7,{g:.05,a:.1,slide:350,wet:.9})}}
-  else if(Math.random()<.42){const f=2200+Math.random()*1900,n=2+Math.random()*5|0,k=Math.random();for(let i=0;i<n;i++)tone(f*(k<.5?1+i*.05:1-(i%2)*.12),t+i*(.08+k*.07),.07+k*.05,{g:.016+Math.random()*.014,slide:f*(1.15+Math.random()*.3),wet:.7})}},1300);
+  if(amb.night){if(Math.random()<.7)for(let i=0;i<4;i++)tone(4300+Math.random()*120,t+i*.07,.05,{g:.012,wet:.2});if(!places.has('sova')&&Math.random()<.05){tone(420,t,.35,{g:.05,a:.08,slide:380,wet:.9});tone(400,t+.55,.7,{g:.05,a:.1,slide:350,wet:.9})}}
+  else if(!places.has('ptaci')&&Math.random()<.42){const f=2200+Math.random()*1900,n=2+Math.random()*5|0,k=Math.random();for(let i=0;i<n;i++)tone(f*(k<.5?1+i*.05:1-(i%2)*.12),t+i*(.08+k*.07),.07+k*.05,{g:.016+Math.random()*.014,slide:f*(1.15+Math.random()*.3),wet:.7})}},1300);
 export function bellNote(i){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.currentTime,m=[72,76,79,84][i];tone(mtof(m),t,2.4,{g:.2,wet:.9});tone(mtof(m)*2.76,t,.9,{g:.05,wet:.8})}
 let combo=0,ct=0;
 export function sound(n){if(!ac||!sfxOn||ac.state!=='running')return;const t=ac.currentTime,R=1+(Math.random()-.5)*.04;

@@ -175,6 +175,7 @@ export function buildWorld(scene,quality){
   while(spots.length<215&&tr++<5000){const a=q()*6.283,d=8+Math.sqrt(q())*84,x=Math.cos(a)*d,z=Math.sin(a)*d;
     if(d<R&&(zones.some(n=>Math.hypot(x-n.x,z-n.z)<n.r+2.5)||pathD(x,z)<3.2||Math.abs(riverD(x,z))<6.5||lakeD(x,z)<21))continue;if(height(x,z)<.2)continue;
     const den=d>R-8?3.6:5.2;if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<den))continue;if(d<R-8&&noise(x*.06+3,z*.06+8)<.32)continue;spots.push([x,z,d])}
+  T.trees=spots.filter(s=>s[2]<R+1);
   const tint=[0xa9d98a,0x7fc67d,0xc7e07f,0x6db98a,0x8fd3a6,0xe3d77c],dm=new THREE.Object3D();
   const lm=leafMat(),bm=lambert({vertexColors:true});T.leafMat=lm;
   kinds.forEach(([wg,lg],k)=>{const l=spots.filter((s,i)=>i%3===k),a=new THREE.InstancedMesh(wg,bm,l.length),b=new THREE.InstancedMesh(lg,lm,l.length);
