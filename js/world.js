@@ -65,6 +65,9 @@ function treeGeo(seed,blobs,trunkH,bark){const q=rng(seed),wood=[],leaves=[];
   return[wg,lg]}
 // Koruny mezi kamerou a postavou se rozplynou, aby nezakrývaly výhled
 const PV={value:V(0,0,-5)},PVon={value:0};
+// lampy a kmeny těsně před kamerou se taky rozplynou
+const clearMat=m=>{m.onBeforeCompile=s=>{s.uniforms.uPv=PV;s.uniforms.uPo=PVon;s.fragmentShader='uniform vec3 uPv;uniform float uPo;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+   if(uPo>.5){float dz=vViewPosition.z/uPv.z,hh=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5);if(dz<.62+hh*.16&&length(vViewPosition.xy-uPv.xy*dz)<2.4+hh)discard;}`)};m.customProgramCacheKey=()=>'clear';return m};
 const leafMat=()=>{const m=sway(lambert({map:leafTex,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true}),'leaf','1.6',true),f=m.onBeforeCompile;
   m.onBeforeCompile=s=>{f(s);s.uniforms.uPv=PV;s.uniforms.uPo=PVon;s.fragmentShader='uniform vec3 uPv;uniform float uPo;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
    if(uPo>.5){float dz=vViewPosition.z/uPv.z;if(dz<1.02){float ld=length(vViewPosition.xy-uPv.xy*dz);float hh=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5);if(ld<1.1+hh*1.1||dz<.22+hh*.1)discard;}}`)};
@@ -177,7 +180,7 @@ export function buildWorld(scene,quality){
     const den=d>R-8?3.6:5.2;if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<den))continue;if(d<R-8&&noise(x*.06+3,z*.06+8)<.32)continue;spots.push([x,z,d])}
   T.trees=spots.filter(s=>s[2]<R+1);
   const tint=[0xa9d98a,0x7fc67d,0xc7e07f,0x6db98a,0x8fd3a6,0xe3d77c],dm=new THREE.Object3D();
-  const lm=leafMat(),bm=lambert({vertexColors:true});T.leafMat=lm;
+  const lm=leafMat(),bm=clearMat(lambert({vertexColors:true}));T.leafMat=lm;
   kinds.forEach(([wg,lg],k)=>{const l=spots.filter((s,i)=>i%3===k),a=new THREE.InstancedMesh(wg,bm,l.length),b=new THREE.InstancedMesh(lg,lm,l.length);
     l.forEach(([x,z,d],i)=>{const s=.85+q()*.55+(d>R?.35:0);dm.position.set(x,height(x,z)-.1,z);dm.rotation.set(0,q()*6.28,0);dm.scale.set(s,s*(.92+q()*.2),s);dm.updateMatrix();a.setMatrixAt(i,dm.matrix);b.setMatrixAt(i,dm.matrix);b.setColorAt(i,C(tint[q()*tint.length|0]));if(d<R+1)addCol(x,z,.5*s)});
     a.castShadow=b.castShadow=true;a.receiveShadow=true;a.frustumCulled=b.frustumCulled=false;scene.add(a,b)});
@@ -201,7 +204,7 @@ export function buildWorld(scene,quality){
   const lampG=merge([col(tubeR([[0,0,0],[.03,1,0],[0,1.9,0],[.28,2.25,0],[.5,2.1,0]],.075,.04,12,6),0x5a4538),col(new THREE.ConeGeometry(.2,.16,6).translate(.5,2.06,0),0x4a3a33),col(new THREE.CylinderGeometry(.11,.09,.04,6).translate(.5,1.7,0),0x4a3a33)]);
   const bulbG=new THREE.SphereGeometry(.12,10,8).translate(.5,1.86,0),bulbM=new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffb74a,emissiveIntensity:2});
   const lamps=[];PATHS.forEach(([a,b],i)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/11));for(let k=0;k<n;k++){const t=(k+.5)/n,s=(k+i)%2?1:-1,nx=-(b[1]-a[1])/L*s,nz=(b[0]-a[0])/L*s,x=lerp(a[0],b[0],t)+nx*2.3,z=lerp(a[1],b[1],t)+nz*2.3;if(height(x,z)>.1&&Math.abs(riverD(x,z))>5)lamps.push({x,z,ry:Math.atan2(nz,-nx)})}});
-  inst(lampG,lambert({vertexColors:true}),lamps);inst(bulbG,bulbM,lamps,false);lamps.forEach(l=>{addCol(l.x,l.z,.12);T.lamps.push(V(l.x+Math.cos(l.ry)*.5,height(l.x,l.z)+1.86,l.z-Math.sin(l.ry)*.5))});
+  inst(lampG,clearMat(lambert({vertexColors:true})),lamps);inst(bulbG,clearMat(bulbM),lamps,false);lamps.forEach(l=>{addCol(l.x,l.z,.12);T.lamps.push(V(l.x+Math.cos(l.ry)*.5,height(l.x,l.z)+1.86,l.z-Math.sin(l.ry)*.5))});
   T.anim.push(()=>bulbM.emissiveIntensity=1.1+2.2*Math.max(U.stars.value,1-T.bright));T.bright=1;
 
   /* obří čtyřlístek uprostřed */
@@ -285,7 +288,9 @@ export const ROOFS=[0xc8553d,0x4f8f6a,0x6d6bb5,0xd99a3a];
 function buildHome(scene,T,q,rk,lm){
   const g=new THREE.Group(),rc=new THREE.Raycaster();g.position.set(Z.home.x,Z.home.h,Z.home.z-4);scene.add(g);addCol(Z.home.x,Z.home.z-4.6,3.1);
   const L=o=>lambert({vertexColors:true,...o}),mesh=(geo,m=L())=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;return o};
-  const trunk=new THREE.CylinderGeometry(1.9,2.75,7.5,26,22),p=trunk.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),y=p.getY(i)+3.75,r=Math.hypot(p.getX(i),p.getZ(i))*(1+.06*Math.sin(a*7+y*.4)+.07*noise(a*3+9,y*.8)+.5*Math.exp(-y*1.5)*(.4+.6*Math.max(0,Math.sin(a*5+1))));p.setXYZ(i,Math.cos(a)*r+Math.sin(y*.45)*.25,y-.2,Math.sin(a)*r)}trunk.computeVertexNormals();
+  const trunk=new THREE.CylinderGeometry(1.9,2.75,7.5,44,26),p=trunk.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),y=p.getY(i)+3.75,r=Math.hypot(p.getX(i),p.getZ(i))*(1+.06*Math.sin(a*7+y*.4)+.07*noise(a*3+9,y*.8)+.5*Math.exp(-y*1.5)*(.4+.6*Math.max(0,Math.sin(a*5+1))));const X=Math.cos(a)*r+Math.sin(y*.45)*.25;let Zz=Math.sin(a)*r;
+    // kolem dveří je kmen rovný, jinak by se spodek dveří schoval pod kořeny
+    if(Zz>0&&y<3.1){const k=(1-smooth(.95,1.75,Math.abs(X)))*(1-smooth(2.3,3.1,y));Zz=lerp(Zz,Math.min(Zz,2.5),k)}p.setXYZ(i,X,y-.2,Zz)}trunk.computeVertexNormals();
   paint(trunk,(c,x,y,z)=>{const a=Math.atan2(z,x);c.set(0x87644a).multiplyScalar(.7+.45*noise(a*9+30,y*.7))});g.add(mesh(trunk));
   const[,crown]=treeGeo(31,[[0,9.6,0,3.1],[3,8.4,.8,2.2],[-3,8.5,.6,2.3],[.6,8.2,-2.9,2.2],[-.2,8.9,2.5,1.9],[1.7,10.9,-.6,2],[-1.9,10.8,-.6,1.9]],7,0x7a5a45);
   const cr=mesh(crown,lm.clone());cr.material.onBeforeCompile=lm.onBeforeCompile;cr.material.customProgramCacheKey=lm.customProgramCacheKey;cr.material.color.set(0x9fdc92);g.add(cr);

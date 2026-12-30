@@ -40,7 +40,7 @@ export const CHAPTERS=[
    {id:'k3c',who:'v',type:'collect',item:'stone',n:9,title:'Kameny do základů',hint:'Najdi pěkné kameny. S každým domeček roste.',at:sc('k3c',3,-33,3,23,9,6.5)},
    {id:'k3d',who:'z',type:'do',prop:'work',verb:'Přibít prkno',n:4,title:'Přibít prkna',hint:'Obejdi strom a přibij prkna.',at:()=>[HOME[0],HOME[2],HOME[4],[-15.2,-46]]},
    {id:'k3e',who:'v',type:'do',prop:'garland',verb:'Pověsit světýlka',n:4,title:'Pověsit světýlka',hint:'Rozvěs světýlka kolem domečku.',at:()=>[HOME[1],HOME[3],HOME[5],[-1.6,-41.6]]},
-   {id:'k3f',who:'both',type:'carry',obj:'bed',title:'Postel pro dva',hint:'Chyťte postel každý z jedné strany a doneste ji ke dveřím.',from:[-26,-36],to:[-9,-46.3],done:'Vešla se. Jen tak tak'},
+   {id:'k3f',who:'both',type:'carry',obj:'bed',title:'Postel pro dva',hint:'Postel stojí v trávě kousek od domečku. Dojděte k ní, oba ji chyťte a doneste ke dveřím.',from:[-26,-36],to:[-9,-46.3],done:'Vešla se. Jen tak tak'},
    {id:'k3x',who:'both',type:'relay',prop:'lantern',cols:[0x74ec92,0xff9a4d],verbs:['Rozsvítit','Rozsvítit'],n:8,mood:'dusk',title:'Cesta domů',hint:'Rozsviťte si spolu cestu od čtyřlístku až domů. Střídejte se.',at:()=>[[-3,-9],[-7,-14],[-3.5,-19],[-8,-24],[-5,-29],[-9.5,-33.5],[-6,-38],[-11,-42]],done:'Teď už cestu domů vždycky najdete'},
    {id:'k3g',who:'both',type:'sleep',mood:'night',title:'První noc',hint:'Jděte dovnitř a lehněte si do postele.',done:'První společné ráno',say:[['v','Dobré ráno, zelenáčku.'],['z','Zdálo se mi, že jsem byl zase sám.'],['v','Tak to se ti jenom zdálo.']]}]},
  {id:'k4',title:'Obyčejné krásné dny',who:'v',mood:'day',view:'home',spawn:[-9,-43],
@@ -61,7 +61,7 @@ export const CHAPTERS=[
   quests:[
    {id:'k5a',who:'z',type:'collect',item:'branch',n:9,title:'Pevné větve',hint:'Posbírej větve na zábradlí mostu.',at:sc('k5a',10,-19,2,23,9,6.5)},
    {id:'k5b',who:'v',type:'collect',item:'herb',n:9,title:'Liány na svázání',hint:'Najdi pružné liány.',at:sc('k5b',17,0,2,23,9,6.5)},
-   {id:'k5c',who:'both',type:'carry',obj:'log',title:'Kláda na most',hint:'Chyťte kládu oba a společně ji doneste k mostu.',from:[5,-8],to:[20.2,-19.6],bridge:true,done:'Most drží'},
+   {id:'k5c',who:'both',type:'carry',obj:'log',title:'Kláda na most',hint:'Kláda leží na louce u čtyřlístku. Dojděte k ní, oba ji chyťte a doneste ke stržené části mostu.',from:[5,-8],to:[20.2,-19.6],bridge:true,done:'Most drží'},
    {id:'k5x',who:'both',type:'relay',prop:'lantern',cols:[0x74ec92,0xff9a4d],verbs:['Rozsvítit','Rozsvítit'],n:6,mood:'dusk',title:'Světla na vrch',hint:'Rozsviťte spolu cestu přes most až nahoru.',at:()=>[[29,-32],[33.5,-31.5],[35,-37],[39.5,-36.5],[40,-42.5],[45.5,-40]],done:'Vrch svítí'},
    {id:'k5d',who:'z',type:'lead',solo:true,title:'Ztracený prstýnek',hint:'Prstýnek vypadl z kapsy! Tom ho čmuchá, běž za ním.',to:[36,-32],done:'Tom ho našel',say:[['z','Tome, ty jsi poklad. A ani slovo Veverušce.']]},
    {id:'k5e',who:'v',type:'collect',item:'star',n:6,mood:'dusk',title:'Spadlé hvězdičky',hint:'Na vrchu spadly hvězdičky. Posbírej je.',at:sc('k5e',43,-42,4,17,6,3.5)},
@@ -105,7 +105,7 @@ export const CHAPTERS=[
   text:['Domeček byl najednou větší, i když jsme nepřidali ani prkno. To dělají malé botičky u dveří.','Pochopila jsem, že domov není strom ani střecha. Domov jsou ti dva, co chrápou vedle mě.'],
   memory:'Z domečku pro dva je domov pro tři. A pro jednoho psa.',
   quests:[
-   {id:'k9a',who:'both',type:'carry',obj:'cradle',title:'Kolébka domů',hint:'Chyťte kolébku oba a opatrně ji doneste ke dveřím.',from:[-6,-26],to:[-9,-46.3],done:'Přesně vedle krbu'},
+   {id:'k9a',who:'both',type:'carry',obj:'cradle',title:'Kolébka domů',hint:'Kolébka stojí na cestě kousek od domečku. Dojděte k ní, oba ji chyťte a opatrně ji doneste ke dveřím.',from:[-6,-26],to:[-9,-46.3],done:'Přesně vedle krbu'},
    {id:'k9b',who:'z',type:'collect',item:'berry',n:9,title:'Borůvky pro všechny',hint:'Tentokrát jich musí být víc. Pro tři.',at:sc('k9b',-28,-30,3,24,9,6.5)},
    {id:'k9c',who:'v',type:'collect',item:'flower',n:9,title:'Květiny na oslavu',hint:'Natrhej květiny na stůl.',at:sc('k9c',9,-33,3,24,9,6.5)},
    {id:'k9x',who:'both',type:'relay',prop:'sprout',verbs:['Zasadit','Zalít'],same:true,n:6,title:'Záhonek pro tři',hint:'Zajíček sází, Veveruška zalévá. Za každého člena rodiny jeden.',at:()=>[[-15.5,-42],[-16.5,-40],[-15,-38.4]],done:'Tři kytky vedle sebe'},
